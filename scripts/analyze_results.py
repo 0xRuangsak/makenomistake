@@ -39,7 +39,7 @@ COND_NAMES = {"P0": "Baseline", "P1": "Make no mistakes.", "P2": "Make no mistak
               "P7": "My career depends on this. Make no mistakes.",
               "P8": "Double-check your answer before responding.",
               "P9": "Think step by step.", "P10": "Proceed with the task.",
-              "P11": "Proceed with the task. x3"}
+              "P11": "Proceed with the task. x3", "P0r": "Baseline (replicate, stage M2)"}
 
 
 # ---------------------------------------------------------------- primitives
@@ -113,10 +113,16 @@ def cluster_bootstrap(pf, models, stat_fn, rng):
     return vals
 
 
+def stages_of(df, cond):
+    return sorted(set(df[df.condition == cond].plan)) if "plan" in df else []
+
+
 def contrast(df, a, b, models, label, rng, **kw):
     pf = paired_frame(df, a, b, models, **kw)
+    sa, sb = stages_of(df, a), stages_of(df, b)
     res = {"contrast": label, "treatment": a, "reference": b, "models": models,
-           "n_pairs": int(len(pf)), "n_questions": int(pf.question_id.nunique())}
+           "n_pairs": int(len(pf)), "n_questions": int(pf.question_id.nunique()),
+           "stages": {a: sa, b: sb}, "cross_stage": bool(sa and sb and sa != sb)}
     if len(pf) == 0:
         return res, pf
     n10 = int(((pf.ya == 1) & (pf.yb == 0)).sum())
@@ -305,8 +311,10 @@ def main():
 
     # ---------------------------------------------------- secondary family H2-H4
     sec = {}
-    for key, (a, b) in {"H2": ("P1", "P10"), "H3a": ("P8", "P0"), "H3b": ("P8", "P1"),
-                        "H4": ("P9", "P0")}.items():
+    # Amendment A1.4: H3a and H4 use the time-matched baseline replicate P0r (stage M2);
+    # H3b (P8 vs P1) is cross-stage. Versions against M1's P0 are sensitivity analyses.
+    for key, (a, b) in {"H2": ("P1", "P10"), "H3a": ("P8", "P0r"), "H3b": ("P8", "P1"),
+                        "H4": ("P9", "P0r")}.items():
         r, pf = contrast(df, a, b, models, f"{key}: {a} vs {b}", rng)
         if r["n_pairs"]:
             r["secondary_outcomes"] = secondary_outcomes(pf)
@@ -318,12 +326,28 @@ def main():
             v["p_holm"] = padj[k]
             v["classification"] = classify(v, padj[k])
     A["secondary"] = sec
+    A["secondary_sensitivity_vs_M1_P0"] = {}
+    for key, (a, b) in {"H3a": ("P8", "P0"), "H4": ("P9", "P0")}.items():
+        r, _ = contrast(df, a, b, models, f"{key} sens: {a} vs {b} (M1 baseline)", rng)
+        if r["n_pairs"]:
+            A["secondary_sensitivity_vs_M1_P0"][key] = {k: r[k] for k in (
+                "n_pairs", "delta_pp", "ci95_pp", "p_mcnemar", "cross_stage", "per_model")}
+
+    # ---------------------------------------------------- A/A check (amendment A1.4)
+    aa, pf_aa = contrast(df, "P0r", "P0", models, "A/A: P0r vs P0 (identical prompts)", rng)
+    if aa["n_pairs"]:
+        aa["classification"] = classify(aa)
+        aa["discordance_rate"] = float(((pf_aa.ya != pf_aa.yb)).mean())
+        aa["per_model_discordance"] = {m: float((s.ya != s.yb).mean())
+                                       for m, s in pf_aa.groupby("model")}
+        aa["secondary_outcomes"] = secondary_outcomes(pf_aa)
+    A["aa_check"] = aa
 
     # ---------------------------------------------------- exploratory family
     explo = {}
     pairs = [(c, "P0") for c in ["P2", "P3", "P4", "P5", "P6", "P7", "P10", "P11"]]
     pairs += [("P2", "P1"), ("P3", "P1"), ("P4", "P1"), ("P5", "P1"), ("P6", "P1"),
-              ("P7", "P1"), ("P6", "P11"), ("P9", "P1"), ("P9", "P8")]
+              ("P7", "P1"), ("P6", "P11"), ("P9", "P1"), ("P9", "P8"), ("P10", "P0r")]
     for a, b in pairs:
         ms = [m for m in models if {a, b} <= set(df[df.requested_model == m].condition)]
         if not ms:
@@ -396,6 +420,10 @@ def fmt_ci(ci):
     return f"[{ci[0]:+.1f}, {ci[1]:+.1f}]"
 
 
+def cond_key(c):
+    return (int(c[1:].rstrip("r")), c.endswith("r"))
+
+
 def write_summary(A, acc, plan):
     L = [f"# Analysis summary ({plan})", ""]
     c = A["completion"]
@@ -404,11 +432,11 @@ def write_summary(A, acc, plan):
           f"parse failures: {c['parse_failures']}.", "",
           f"Served models: {c['served_models']}", ""]
     L += ["## Accuracy by model and condition (%)", "", "| model | " +
-          " | ".join(sorted(set(acc.condition), key=lambda s: int(s[1:]))) + " |",
+          " | ".join(sorted(set(acc.condition), key=cond_key)) + " |",
           "|---|" + "---|" * acc.condition.nunique()]
     for m in A["models"]:
         row = []
-        for cnd in sorted(set(acc.condition), key=lambda s: int(s[1:])):
+        for cnd in sorted(set(acc.condition), key=cond_key):
             v = acc[(acc.requested_model == m) & (acc.condition == cnd)]
             row.append(f"{v.acc.iloc[0]:.1f} (n={v.n.iloc[0]})" if len(v) else "–")
         L.append(f"| {m} | " + " | ".join(row) + " |")
@@ -425,12 +453,19 @@ def write_summary(A, acc, plan):
     L += ["", "## Secondary family (Holm)", "", "| contrast | Δ pp | 95% CI | p | p Holm | class |", "|---|---|---|---|---|---|"]
     for k, v in A["secondary"].items():
         if v["n_pairs"]:
-            L.append(f"| {v['contrast']} | {v['delta_pp']:+.2f} | {fmt_ci(v['ci95_pp'])} | {v['p_mcnemar']:.3g} | "
-                     f"{v['p_holm']:.3g} | {v['classification']} |")
+            L.append(f"| {v['contrast']}{' †' if v.get('cross_stage') else ''} | {v['delta_pp']:+.2f} | "
+                     f"{fmt_ci(v['ci95_pp'])} | {v['p_mcnemar']:.3g} | {v['p_holm']:.3g} | {v['classification']} |")
+    aa = A.get("aa_check") or {}
+    if aa.get("n_pairs"):
+        L += ["", "## A/A check: P0r vs P0 (identical prompts, stages M2 vs M1)", "",
+              f"Δ = {aa['delta_pp']:+.2f} pp, 95% CI {fmt_ci(aa['ci95_pp'])}, McNemar p = {aa['p_mcnemar']:.3g}; "
+              f"discordant pairs {aa['n10'] + aa['n01']} of {aa['n_pairs']} "
+              f"({100 * aa['discordance_rate']:.1f}%); per model {aa['per_model_discordance']}."]
     L += ["", "## Exploratory (BH-FDR)", "", "| contrast | models | Δ pp | 95% CI | p | q (BH) | class |", "|---|---|---|---|---|---|---|"]
     for k, v in A["exploratory"].items():
-        L.append(f"| {v['contrast']} | {','.join(v['models'])} | {v['delta_pp']:+.2f} | {fmt_ci(v['ci95_pp'])} | "
+        L.append(f"| {v['contrast']}{' †' if v.get('cross_stage') else ''} | {','.join(v['models'])} | {v['delta_pp']:+.2f} | {fmt_ci(v['ci95_pp'])} | "
                  f"{v['p_mcnemar']:.3g} | {v['p_bh']:.3g} | {v['classification']} |")
+    L += ["", "† cross-stage contrast (conditions collected in different stages; see the A/A check)."]
     (ROOT / "results" / "processed" / f"summary_{plan}.md").write_text("\n".join(L) + "\n")
 
 

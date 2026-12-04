@@ -1,0 +1,851 @@
+% references.bib -- "Make No Mistakes" literature review
+% Compiled 2026-12-04. Every entry below was checked against the primary
+% source page named in the comment line directly above it (arXiv abs page,
+% ACL Anthology page/BibTeX, NeurIPS/PMLR proceedings page, publisher/DOI
+% landing page, Crossref DOI registry record, or official documentation URL).
+% Venues for arXiv-only items are taken from the arXiv "Comments"/"Journal-ref"
+% field and are marked as such. Entries marked GREY LITERATURE are
+% non-peer-reviewed blog posts/benchmarks. Unverifiable items (e.g. Holm 1979)
+% are deliberately NOT included; see research/literature_review.md.
+
+% =====================================================================
+% 1. Direct or near-direct tests of "make no mistakes"-style instructions
+% =====================================================================
+
+% verified 2026-12-04 via https://arxiv.org/abs/2601.02023 (and prompt wording via https://arxiv.org/html/2601.02023v2)
+@misc{ebrahimzadeh2026needles,
+  title         = {Not All Needles Are Found: How Fact Distribution and Don't Make It Up Prompts Shape Retrieval, Reasoning, and Hallucination in Long-Context {LLMs}},
+  author        = {Ebrahimzadeh, Amirali and Salili, Seyyed M.},
+  year          = {2026},
+  eprint        = {2601.02023},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2601.02023},
+  note          = {Accepted at the FAGEN Workshop at ICML 2026 (per arXiv comments)}
+}
+
+% verified 2026-12-04 via https://spielerando.com/en/cookbook/make-no-mistakes-prompt
+% GREY LITERATURE (non-peer-reviewed; no individual author named on page)
+@misc{spielerando2026makenomistakes,
+  title        = {Does Saying ``Make No Mistakes'' Help {AI}? We Tested It},
+  author       = {{Spielerando}},
+  year         = {2026},
+  howpublished = {Web page (Spielerando cookbook), last updated 2026-11-26},
+  url          = {https://spielerando.com/en/cookbook/make-no-mistakes-prompt},
+  note         = {Non-peer-reviewed. Accessed 2026-12-04}
+}
+
+% verified 2026-12-04 via https://danluu.com/agentic-testing/
+% GREY LITERATURE (non-peer-reviewed; no publication date on page, text refers to September 2026)
+@misc{luu2026agentic,
+  title        = {How well do agents use test/verification techniques?},
+  author       = {Luu, Dan},
+  year         = {2026},
+  howpublished = {Blog post},
+  url          = {https://danluu.com/agentic-testing/},
+  note         = {Non-peer-reviewed. Accessed 2026-12-04}
+}
+
+% verified 2026-12-04 via https://earnanhonestdollar.com/bench/folklore
+% GREY LITERATURE (non-peer-reviewed; no author or publication date on page; test runs dated 2026-09-27/29)
+@misc{eahd2026folklore,
+  title        = {Calling the {AI} bluff: Adding ``Do not guess'' cut made-up claims from 71\% to 20\%},
+  author       = {{Earn an Honest Dollar}},
+  year         = {2026},
+  howpublished = {Web page (benchmark write-up)},
+  url          = {https://earnanhonestdollar.com/bench/folklore},
+  note         = {Non-peer-reviewed. Accessed 2026-12-04}
+}
+
+% verified 2026-12-04 via https://thoughts.jock.pl/p/make-no-mistakes-one-lazy-prompt-2026
+% GREY LITERATURE (non-peer-reviewed; no control condition without the phrase)
+@misc{jozefiak2026lazyprompt,
+  title        = {Make No Mistakes: One Lazy Prompt, a Year Ago vs Now},
+  author       = {Jozefiak, Pawel},
+  year         = {2026},
+  howpublished = {Digital Thoughts (blog), 2026-12-04},
+  url          = {https://thoughts.jock.pl/p/make-no-mistakes-one-lazy-prompt-2026},
+  note         = {Non-peer-reviewed. Accessed 2026-12-04}
+}
+
+% =====================================================================
+% 2. Explicit accuracy / correctness instructions
+% =====================================================================
+
+% verified 2026-12-04 via https://arxiv.org/abs/2312.16171 (principle wording via https://arxiv.org/html/2312.16171v2)
+@misc{bsharat2023principled,
+  title         = {Principled Instructions Are All You Need for Questioning {LLaMA-1/2}, {GPT-3.5/4}},
+  author        = {Bsharat, Sondos Mahmoud and Myrzakhan, Aidar and Shen, Zhiqiang},
+  year          = {2023},
+  eprint        = {2312.16171},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2312.16171}
+}
+
+% verified 2026-12-04 via https://aclanthology.org/2022.acl-long.229/ and https://aclanthology.org/2022.acl-long.229.bib
+@inproceedings{lin2022truthfulqa,
+  title     = {{TruthfulQA}: Measuring How Models Mimic Human Falsehoods},
+  author    = {Lin, Stephanie and Hilton, Jacob and Evans, Owain},
+  editor    = {Muresan, Smaranda and Nakov, Preslav and Villavicencio, Aline},
+  booktitle = {Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  month     = may,
+  year      = {2022},
+  address   = {Dublin, Ireland},
+  publisher = {Association for Computational Linguistics},
+  pages     = {3214--3252},
+  doi       = {10.18653/v1/2022.acl-long.229},
+  url       = {https://aclanthology.org/2022.acl-long.229/}
+}
+
+% =====================================================================
+% 3. Prompt sensitivity / brittleness / irrelevant tokens
+% =====================================================================
+
+% verified 2026-12-04 via https://arxiv.org/abs/2310.11324 (venue per arXiv comments: "ICLR 2024 Camera Ready version")
+@inproceedings{sclar2024quantifying,
+  title         = {Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design or: How I learned to start worrying about prompt formatting},
+  author        = {Sclar, Melanie and Choi, Yejin and Tsvetkov, Yulia and Suhr, Alane},
+  booktitle     = {International Conference on Learning Representations (ICLR)},
+  year          = {2024},
+  eprint        = {2310.11324},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2310.11324}
+}
+
+% verified 2026-12-04 via https://aclanthology.org/2024.tacl-1.52.bib and https://arxiv.org/abs/2401.00595
+@article{mizrahi2024state,
+  title     = {State of What Art? A Call for Multi-Prompt {LLM} Evaluation},
+  author    = {Mizrahi, Moran and Kaplan, Guy and Malkin, Dan and Dror, Rotem and Shahaf, Dafna and Stanovsky, Gabriel},
+  journal   = {Transactions of the Association for Computational Linguistics},
+  volume    = {12},
+  pages     = {933--949},
+  year      = {2024},
+  publisher = {MIT Press},
+  doi       = {10.1162/tacl_a_00681},
+  url       = {https://aclanthology.org/2024.tacl-1.52/}
+}
+
+% verified 2026-12-04 via https://aclanthology.org/2024.findings-acl.275.bib and https://arxiv.org/abs/2401.03729
+@inproceedings{salinas2024butterfly,
+  title     = {The Butterfly Effect of Altering Prompts: How Small Changes and Jailbreaks Affect Large Language Model Performance},
+  author    = {Salinas, Abel and Morstatter, Fred},
+  editor    = {Ku, Lun-Wei and Martins, Andre and Srikumar, Vivek},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2024},
+  month     = aug,
+  year      = {2024},
+  address   = {Bangkok, Thailand},
+  publisher = {Association for Computational Linguistics},
+  pages     = {4629--4651},
+  doi       = {10.18653/v1/2024.findings-acl.275},
+  url       = {https://aclanthology.org/2024.findings-acl.275/}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2302.00093 (venue per arXiv comments: "Published in ICML 2023")
+@inproceedings{shi2023distracted,
+  title         = {Large Language Models Can Be Easily Distracted by Irrelevant Context},
+  author        = {Shi, Freda and Chen, Xinyun and Misra, Kanishka and Scales, Nathan and Dohan, David and Chi, Ed and Sch{\"a}rli, Nathanael and Zhou, Denny},
+  booktitle     = {International Conference on Machine Learning (ICML)},
+  year          = {2023},
+  eprint        = {2302.00093},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2302.00093}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2605.29678
+@misc{batorski2026spurious,
+  title         = {Spurious Prompts: Can Irrelevant Prompts Steer Large Language Models?},
+  author        = {Batorski, Pawel and Pourhadi, Abtin and Sarosiek, Jerzy and Spurek, Przemyslaw and Swoboda, Paul},
+  year          = {2026},
+  eprint        = {2605.29678},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2605.29678}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2608.03711 (venue per arXiv comments: "Accepted at ECCV 2026")
+@inproceedings{dillitzer2026case,
+  title         = {Attention is Case-Sensitive},
+  author        = {Dillitzer, Maximilian and Sohn, Tin Stribor and Corso, Jason J. and Auerbach, Michael},
+  booktitle     = {European Conference on Computer Vision (ECCV)},
+  year          = {2026},
+  eprint        = {2608.03711},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2608.03711}
+}
+
+% =====================================================================
+% 4. Emotional, incentive and threat prompting
+% =====================================================================
+
+% verified 2026-12-04 via https://arxiv.org/abs/2307.11760
+@misc{li2023emotionprompt,
+  title         = {Large Language Models Understand and Can be Enhanced by Emotional Stimuli},
+  author        = {Li, Cheng and Wang, Jindong and Zhang, Yixuan and Zhu, Kaijie and Hou, Wenxin and Lian, Jianxun and Luo, Fang and Yang, Qiang and Xie, Xing},
+  year          = {2023},
+  eprint        = {2307.11760},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2307.11760},
+  note          = {Technical report; short version (v1) accepted at LLM@IJCAI'23 (per arXiv comments)}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2405.02814 (venue per arXiv comments: "accepted by IJCAI 2024")
+@inproceedings{wang2024negativeprompt,
+  title         = {{NegativePrompt}: Leveraging Psychology for Large Language Models Enhancement via Negative Emotional Stimuli},
+  author        = {Wang, Xu and Li, Cheng and Chang, Yi and Wang, Jindong and Wu, Yuan},
+  booktitle     = {Proceedings of the International Joint Conference on Artificial Intelligence (IJCAI)},
+  year          = {2024},
+  eprint        = {2405.02814},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2405.02814}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2503.04818 (and report PDF https://arxiv.org/pdf/2503.04818)
+@misc{meincke2025psr1,
+  title         = {Prompting Science Report 1: Prompt Engineering is Complicated and Contingent},
+  author        = {Meincke, Lennart and Mollick, Ethan and Mollick, Lilach and Shapiro, Dan},
+  year          = {2025},
+  eprint        = {2503.04818},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2503.04818}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2508.00614 (and report PDF https://arxiv.org/pdf/2508.00614)
+@misc{meincke2025psr3,
+  title         = {Prompting Science Report 3: I'll pay you or I'll kill you -- but will you care?},
+  author        = {Meincke, Lennart and Mollick, Ethan and Mollick, Lilach and Shapiro, Dan},
+  year          = {2025},
+  eprint        = {2508.00614},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2508.00614}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2604.07801 (venue per arXiv comments: "Published as a conference paper at COLM 2026")
+@inproceedings{dokme2026temper,
+  title         = {{TEMPER}: Testing Emotional Perturbation in Quantitative Reasoning},
+  author        = {Dokme, Atahan and Reichman, Benjamin and Heck, Larry},
+  booktitle     = {Conference on Language Modeling (COLM)},
+  year          = {2026},
+  eprint        = {2604.07801},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2604.07801}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2604.02236
+@misc{zhao2026emotions,
+  title         = {Do Emotions in Prompts Matter? Effects of Emotional Framing on Large Language Models},
+  author        = {Zhao, Minda and Yang, Yutong and Peng, Chufei and Gonsalves, Rachel and Li, Weiyue and Yang, Ruyi and Liu, Zhixi and Wang, Mengyu},
+  year          = {2026},
+  eprint        = {2604.02236},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2604.02236}
+}
+
+% =====================================================================
+% 5. Folk / "magic" phrases, automatic prompt search, placebo controls
+% =====================================================================
+
+% verified 2026-12-04 via https://arxiv.org/abs/2309.03409 (venue per arXiv comments: "ICLR 2024"; "Take a deep breath" result via https://arxiv.org/html/2309.03409v3)
+@inproceedings{yang2024opro,
+  title         = {Large Language Models as Optimizers},
+  author        = {Yang, Chengrun and Wang, Xuezhi and Lu, Yifeng and Liu, Hanxiao and Le, Quoc V. and Zhou, Denny and Chen, Xinyun},
+  booktitle     = {International Conference on Learning Representations (ICLR)},
+  year          = {2024},
+  eprint        = {2309.03409},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2309.03409}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2402.10949
+@misc{battle2024eccentric,
+  title         = {The Unreasonable Effectiveness of Eccentric Automatic Prompts},
+  author        = {Battle, Rick and Gollapudi, Teja},
+  year          = {2024},
+  eprint        = {2402.10949},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2402.10949}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2211.01910 and https://iclr.cc/virtual/2023/poster/10850 (OpenReview id 92gvk82DE-)
+@inproceedings{zhou2023ape,
+  title         = {Large Language Models Are Human-Level Prompt Engineers},
+  author        = {Zhou, Yongchao and Muresanu, Andrei Ioan and Han, Ziwen and Paster, Keiran and Pitis, Silviu and Chan, Harris and Ba, Jimmy},
+  booktitle     = {International Conference on Learning Representations (ICLR)},
+  year          = {2023},
+  eprint        = {2211.01910},
+  archivePrefix = {arXiv},
+  url           = {https://openreview.net/forum?id=92gvk82DE-}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2406.11661
+@misc{mukherjee2024placebo,
+  title         = {Cultural Conditioning or Placebo? On the Effectiveness of Socio-Demographic Prompting},
+  author        = {Mukherjee, Sagnik and Adilazuarda, Muhammad Farid and Sitaram, Sunayana and Bali, Kalika and Aji, Alham Fikri and Choudhury, Monojit},
+  year          = {2024},
+  eprint        = {2406.11661},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2406.11661}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2604.02699
+@misc{jehuappiah2026vocab,
+  title         = {Trivial Vocabulary Bans Improve {LLM} Reasoning More Than Deep Linguistic Constraints},
+  author        = {Jehu-Appiah, Rodney},
+  year          = {2026},
+  eprint        = {2604.02699},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2604.02699}
+}
+
+% =====================================================================
+% 6. Self-correction and self-verification
+% =====================================================================
+
+% verified 2026-12-04 via https://arxiv.org/abs/2310.01798 (venue per arXiv comments: "ICLR 2024")
+@inproceedings{huang2024cannot,
+  title         = {Large Language Models Cannot Self-Correct Reasoning Yet},
+  author        = {Huang, Jie and Chen, Xinyun and Mishra, Swaroop and Zheng, Huaixiu Steven and Yu, Adams Wei and Song, Xinying and Zhou, Denny},
+  booktitle     = {International Conference on Learning Representations (ICLR)},
+  year          = {2024},
+  eprint        = {2310.01798},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2310.01798}
+}
+
+% verified 2026-12-04 via https://proceedings.neurips.cc/paper_files/paper/2023/hash/91edff07232fb1b55a505a9e9f6c0ff3-Abstract-Conference.html and https://arxiv.org/abs/2303.17651
+@inproceedings{madaan2023selfrefine,
+  title     = {Self-Refine: Iterative Refinement with Self-Feedback},
+  author    = {Madaan, Aman and Tandon, Niket and Gupta, Prakhar and Hallinan, Skyler and Gao, Luyu and Wiegreffe, Sarah and Alon, Uri and Dziri, Nouha and Prabhumoye, Shrimai and Yang, Yiming and Gupta, Shashank and Majumder, Bodhisattwa Prasad and Hermann, Katherine and Welleck, Sean and Yazdanbakhsh, Amir and Clark, Peter},
+  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS 2023)},
+  year      = {2023},
+  doi       = {10.52202/075280-2019},
+  eprint    = {2303.17651},
+  archivePrefix = {arXiv},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2023/hash/91edff07232fb1b55a505a9e9f6c0ff3-Abstract-Conference.html}
+}
+
+% verified 2026-12-04 via https://aclanthology.org/2023.findings-emnlp.167.bib and https://arxiv.org/abs/2212.09561
+@inproceedings{weng2023selfverification,
+  title     = {Large Language Models are Better Reasoners with Self-Verification},
+  author    = {Weng, Yixuan and Zhu, Minjun and Xia, Fei and Li, Bin and He, Shizhu and Liu, Shengping and Sun, Bin and Liu, Kang and Zhao, Jun},
+  editor    = {Bouamor, Houda and Pino, Juan and Bali, Kalika},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2023},
+  month     = dec,
+  year      = {2023},
+  address   = {Singapore},
+  publisher = {Association for Computational Linguistics},
+  pages     = {2550--2575},
+  doi       = {10.18653/v1/2023.findings-emnlp.167},
+  url       = {https://aclanthology.org/2023.findings-emnlp.167/}
+}
+
+% verified 2026-12-04 via https://aclanthology.org/2024.findings-acl.212.bib and https://arxiv.org/abs/2309.11495
+@inproceedings{dhuliawala2024cove,
+  title     = {Chain-of-Verification Reduces Hallucination in Large Language Models},
+  author    = {Dhuliawala, Shehzaad and Komeili, Mojtaba and Xu, Jing and Raileanu, Roberta and Li, Xian and Celikyilmaz, Asli and Weston, Jason},
+  editor    = {Ku, Lun-Wei and Martins, Andre and Srikumar, Vivek},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2024},
+  month     = aug,
+  year      = {2024},
+  address   = {Bangkok, Thailand},
+  publisher = {Association for Computational Linguistics},
+  pages     = {3563--3578},
+  doi       = {10.18653/v1/2024.findings-acl.212},
+  url       = {https://aclanthology.org/2024.findings-acl.212/}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2311.08516 (venue per arXiv comments: "ACL 2024 Findings")
+@inproceedings{tyen2024cannot,
+  title         = {{LLMs} cannot find reasoning errors, but can correct them given the error location},
+  author        = {Tyen, Gladys and Mansoor, Hassan and C{\u{a}}rbune, Victor and Chen, Peter and Mak, Tony},
+  booktitle     = {Findings of the Association for Computational Linguistics: ACL 2024},
+  year          = {2024},
+  eprint        = {2311.08516},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2311.08516}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2406.01297 (journal-ref on arXiv page: TACL (2024) 12: 1417-1440)
+@article{kamoi2024survey,
+  title         = {When Can {LLMs} Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of {LLMs}},
+  author        = {Kamoi, Ryo and Zhang, Yusen and Zhang, Nan and Han, Jiawei and Zhang, Rui},
+  journal       = {Transactions of the Association for Computational Linguistics},
+  volume        = {12},
+  pages         = {1417--1440},
+  year          = {2024},
+  eprint        = {2406.01297},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2406.01297}
+}
+
+% =====================================================================
+% 7. Repetition of the prompt / re-reading
+% =====================================================================
+
+% verified 2026-12-04 via https://arxiv.org/abs/2512.14982
+@misc{leviathan2025repetition,
+  title         = {Prompt Repetition Improves Non-Reasoning {LLMs}},
+  author        = {Leviathan, Yaniv and Kalman, Matan and Matias, Yossi},
+  year          = {2025},
+  eprint        = {2512.14982},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2512.14982}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2309.06275 (venue per arXiv comments: "EMNLP 2024 Main")
+@inproceedings{xu2024reread,
+  title         = {Re-Reading Improves Reasoning in Large Language Models},
+  author        = {Xu, Xiaohan and Tao, Chongyang and Shen, Tao and Xu, Can and Xu, Hongbo and Long, Guodong and Lou, Jian-guang and Ma, Shuai},
+  booktitle     = {Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year          = {2024},
+  eprint        = {2309.06275},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2309.06275}
+}
+
+% =====================================================================
+% 8. Politeness, rudeness and tone
+% =====================================================================
+
+% verified 2026-12-04 via https://aclanthology.org/2024.sicon-1.2.bib and https://arxiv.org/abs/2402.14531
+@inproceedings{yin2024respect,
+  title     = {Should We Respect {LLM}s? A Cross-Lingual Study on the Influence of Prompt Politeness on {LLM} Performance},
+  author    = {Yin, Ziqi and Wang, Hao and Horio, Kaito and Kawahara, Daisuke and Sekine, Satoshi},
+  editor    = {Hale, James and Chawla, Kushal and Garg, Muskan},
+  booktitle = {Proceedings of the Second Workshop on Social Influence in Conversations (SICon 2024)},
+  month     = nov,
+  year      = {2024},
+  address   = {Miami, Florida, USA},
+  publisher = {Association for Computational Linguistics},
+  pages     = {9--35},
+  doi       = {10.18653/v1/2024.sicon-1.2},
+  url       = {https://aclanthology.org/2024.sicon-1.2/}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2510.04950
+@misc{dobariya2025mindyourtone,
+  title         = {Mind Your Tone: Investigating How Prompt Politeness Affects {LLM} Accuracy (short paper)},
+  author        = {Dobariya, Om and Kumar, Akhil},
+  year          = {2025},
+  eprint        = {2510.04950},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2510.04950}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2605.29027 (venue per arXiv comments: full paper at AMCIS 2026)
+@inproceedings{dobariya2026tone,
+  title         = {Mind Your Tone: Does Tone Alter {LLM} Performance?},
+  author        = {Dobariya, Om and Kumar, Akhil},
+  booktitle     = {Americas Conference on Information Systems (AMCIS 2026)},
+  year          = {2026},
+  eprint        = {2605.29027},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2605.29027}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2512.12812 (journal-ref on arXiv page: ICAIBD 2026, Chengdu, pp. 320-327)
+@inproceedings{cai2026tone,
+  title         = {Does Tone Change the Answer? Evaluating Prompt Politeness Effects on Modern {LLMs}: {GPT}, {Gemini}, and {LLaMA}},
+  author        = {Cai, Hanyu and Shen, Binqi and Jin, Lier and Hu, Lan and Fan, Xiaojing},
+  booktitle     = {2026 9th International Conference on Artificial Intelligence and Big Data (ICAIBD)},
+  pages         = {320--327},
+  year          = {2026},
+  eprint        = {2512.12812},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2512.12812}
+}
+
+% =====================================================================
+% 9. Chain-of-thought and reasoning prompts; reasoning models
+% =====================================================================
+
+% verified 2026-12-04 via https://proceedings.neurips.cc/paper/2022/hash/9d5609613524ecf4f15af0f7b31abca4-Abstract-Conference.html and https://arxiv.org/abs/2201.11903
+@inproceedings{wei2022chain,
+  title     = {Chain-of-Thought Prompting Elicits Reasoning in Large Language Models},
+  author    = {Wei, Jason and Wang, Xuezhi and Schuurmans, Dale and Bosma, Maarten and Ichter, Brian and Xia, Fei and Chi, Ed and Le, Quoc V. and Zhou, Denny},
+  booktitle = {Advances in Neural Information Processing Systems 35 (NeurIPS 2022)},
+  year      = {2022},
+  doi       = {10.52202/068431-1800},
+  eprint    = {2201.11903},
+  archivePrefix = {arXiv},
+  url       = {https://proceedings.neurips.cc/paper/2022/hash/9d5609613524ecf4f15af0f7b31abca4-Abstract-Conference.html}
+}
+
+% verified 2026-12-04 via https://proceedings.neurips.cc/paper/2022/hash/8bb0d291acd4acf06ef112099c16f326-Abstract-Conference.html and https://arxiv.org/abs/2205.11916
+@inproceedings{kojima2022large,
+  title     = {Large Language Models are Zero-Shot Reasoners},
+  author    = {Kojima, Takeshi and Gu, Shixiang Shane and Reid, Machel and Matsuo, Yutaka and Iwasawa, Yusuke},
+  booktitle = {Advances in Neural Information Processing Systems 35 (NeurIPS 2022)},
+  year      = {2022},
+  doi       = {10.52202/068431-1613},
+  eprint    = {2205.11916},
+  archivePrefix = {arXiv},
+  url       = {https://proceedings.neurips.cc/paper/2022/hash/8bb0d291acd4acf06ef112099c16f326-Abstract-Conference.html}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2506.07142
+@misc{meincke2025psr2,
+  title         = {Prompting Science Report 2: The Decreasing Value of Chain of Thought in Prompting},
+  author        = {Meincke, Lennart and Mollick, Ethan and Mollick, Lilach and Shapiro, Dan},
+  year          = {2025},
+  eprint        = {2506.07142},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2506.07142}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2409.12183 (venue per arXiv comments: "Published at ICLR 2025")
+@inproceedings{sprague2025cot,
+  title         = {To {CoT} or not to {CoT}? Chain-of-thought helps mainly on math and symbolic reasoning},
+  author        = {Sprague, Zayne and Yin, Fangcong and Rodriguez, Juan Diego and Jiang, Dongwei and Wadhwa, Manya and Singhal, Prasann and Zhao, Xinyu and Ye, Xi and Mahowald, Kyle and Durrett, Greg},
+  booktitle     = {International Conference on Learning Representations (ICLR)},
+  year          = {2025},
+  eprint        = {2409.12183},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2409.12183}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2410.21333
+@misc{liu2024mindyourstep,
+  title         = {Mind Your Step (by Step): Chain-of-Thought can Reduce Performance on Tasks where Thinking Makes Humans Worse},
+  author        = {Liu, Ryan and Geng, Jiayi and Wu, Addison J. and Sucholutsky, Ilia and Lombrozo, Tania and Griffiths, Thomas L.},
+  year          = {2024},
+  eprint        = {2410.21333},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2410.21333}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2507.14417 (venue per arXiv comments: TMLR 12/2025)
+@article{gema2025inverse,
+  title         = {Inverse Scaling in Test-Time Compute},
+  author        = {Gema, Aryo Pradipta and H{\"a}gele, Alexander and Chen, Runjin and Arditi, Andy and Goldman-Wetzler, Jacob and Fraser-Taliente, Kit and Sleight, Henry and Petrini, Linda and Michael, Julian and Alex, Beatrice and Minervini, Pasquale and Chen, Yanda and Benton, Joe and Perez, Ethan},
+  journal       = {Transactions on Machine Learning Research},
+  year          = {2025},
+  eprint        = {2507.14417},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2507.14417}
+}
+
+% verified 2026-12-04 via https://developers.openai.com/api/docs/guides/reasoning-best-practices (redirected from https://platform.openai.com/docs/guides/reasoning-best-practices)
+@misc{openai2026reasoning,
+  title        = {Reasoning best practices},
+  author       = {{OpenAI}},
+  howpublished = {OpenAI API documentation},
+  url          = {https://developers.openai.com/api/docs/guides/reasoning-best-practices},
+  note         = {Accessed 2026-12-04}
+}
+
+% =====================================================================
+% 10. Statistical methodology
+% =====================================================================
+
+% verified 2026-12-04 via https://arxiv.org/abs/2411.00640 (section contents via https://arxiv.org/html/2411.00640v1)
+@misc{miller2024errorbars,
+  title         = {Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations},
+  author        = {Miller, Evan},
+  year          = {2024},
+  eprint        = {2411.00640},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2411.00640}
+}
+
+% verified 2026-12-04 via https://aclanthology.org/P18-1128.bib and https://aclanthology.org/P18-1128/
+@inproceedings{dror2018hitchhiker,
+  title     = {The Hitchhiker's Guide to Testing Statistical Significance in Natural Language Processing},
+  author    = {Dror, Rotem and Baumer, Gili and Shlomov, Segev and Reichart, Roi},
+  editor    = {Gurevych, Iryna and Miyao, Yusuke},
+  booktitle = {Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  month     = jul,
+  year      = {2018},
+  address   = {Melbourne, Australia},
+  publisher = {Association for Computational Linguistics},
+  pages     = {1383--1392},
+  doi       = {10.18653/v1/P18-1128},
+  url       = {https://aclanthology.org/P18-1128/}
+}
+
+% verified 2026-12-04 via https://aclanthology.org/2020.emnlp-main.745.bib and https://aclanthology.org/2020.emnlp-main.745/
+@inproceedings{card2020little,
+  title     = {With Little Power Comes Great Responsibility},
+  author    = {Card, Dallas and Henderson, Peter and Khandelwal, Urvashi and Jia, Robin and Mahowald, Kyle and Jurafsky, Dan},
+  editor    = {Webber, Bonnie and Cohn, Trevor and He, Yulan and Liu, Yang},
+  booktitle = {Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  month     = nov,
+  year      = {2020},
+  address   = {Online},
+  publisher = {Association for Computational Linguistics},
+  pages     = {9263--9274},
+  doi       = {10.18653/v1/2020.emnlp-main.745},
+  url       = {https://aclanthology.org/2020.emnlp-main.745/}
+}
+
+% verified 2026-12-04 via https://proceedings.mlr.press/v267/bowyer25a.html
+@inproceedings{bowyer2025clt,
+  title     = {Position: Don't Use the {CLT} in {LLM} Evals With Fewer Than a Few Hundred Datapoints},
+  author    = {Bowyer, Sam and Aitchison, Laurence and Ivanova, Desi R.},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
+  pages     = {81143--81184},
+  year      = {2025},
+  publisher = {PMLR},
+  eprint    = {2503.01747},
+  archivePrefix = {arXiv},
+  url       = {https://proceedings.mlr.press/v267/bowyer25a.html}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2512.21326
+@misc{wang2025noises,
+  title         = {Measuring all the noises of {LLM} Evals},
+  author        = {Wang, Sida I.},
+  year          = {2025},
+  eprint        = {2512.21326},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2512.21326}
+}
+
+% verified 2026-12-04 via https://www.cambridge.org/core/product/identifier/S0033312300045178/type/journal_article (DOI 10.1007/BF02295996 resolves here)
+@article{mcnemar1947note,
+  title   = {Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages},
+  author  = {McNemar, Quinn},
+  journal = {Psychometrika},
+  volume  = {12},
+  number  = {2},
+  pages   = {153--157},
+  year    = {1947},
+  doi     = {10.1007/BF02295996}
+}
+
+% verified 2026-12-04 via https://pmc.ncbi.nlm.nih.gov/articles/PMC3716987/ and Crossref record https://api.crossref.org/works/10.1186/1471-2288-13-91
+@article{fagerland2013mcnemar,
+  title   = {The {McNemar} test for binary matched-pairs data: mid-p and asymptotic are better than exact conditional},
+  author  = {Fagerland, Morten W. and Lydersen, Stian and Laake, Petter},
+  journal = {BMC Medical Research Methodology},
+  volume  = {13},
+  pages   = {91},
+  year    = {2013},
+  doi     = {10.1186/1471-2288-13-91}
+}
+
+% verified 2026-12-04 via https://academic.oup.com/jrsssb/article/57/1/289/7035855 (DOI landing page) and https://api.crossref.org/works/10.1111/j.2517-6161.1995.tb02031.x
+@article{benjamini1995fdr,
+  title   = {Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing},
+  author  = {Benjamini, Yoav and Hochberg, Yosef},
+  journal = {Journal of the Royal Statistical Society: Series B (Methodological)},
+  volume  = {57},
+  number  = {1},
+  pages   = {289--300},
+  year    = {1995},
+  doi     = {10.1111/j.2517-6161.1995.tb02031.x}
+}
+
+% verified 2026-12-04 via Crossref DOI record https://api.crossref.org/works/10.1007/BF01068419 (publisher landing page link.springer.com redirected to an authentication wall)
+@article{schuirmann1987tost,
+  title   = {A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability},
+  author  = {Schuirmann, Donald J.},
+  journal = {Journal of Pharmacokinetics and Biopharmaceutics},
+  volume  = {15},
+  number  = {6},
+  pages   = {657--680},
+  year    = {1987},
+  doi     = {10.1007/BF01068419}
+}
+
+% verified 2026-12-04 via https://pmc.ncbi.nlm.nih.gov/articles/PMC5502906/ and Crossref record https://api.crossref.org/works/10.1177/1948550617697177
+@article{lakens2017equivalence,
+  title   = {Equivalence Tests: A Practical Primer for $t$ Tests, Correlations, and Meta-Analyses},
+  author  = {Lakens, Dani{\"e}l},
+  journal = {Social Psychological and Personality Science},
+  volume  = {8},
+  number  = {4},
+  pages   = {355--362},
+  year    = {2017},
+  doi     = {10.1177/1948550617697177}
+}
+
+% verified 2026-12-04 via Crossref DOI record https://api.crossref.org/works/10.1214/aos/1176344552 (Project Euclid landing page returned no readable content to the fetcher)
+@article{efron1979bootstrap,
+  title   = {Bootstrap Methods: Another Look at the Jackknife},
+  author  = {Efron, B.},
+  journal = {The Annals of Statistics},
+  volume  = {7},
+  number  = {1},
+  pages   = {1--26},
+  year    = {1979},
+  doi     = {10.1214/aos/1176344552}
+}
+
+% verified 2026-12-04 via https://academic.oup.com/biomet/article-lookup/doi/10.1093/biomet/73.1.13 (DOI landing page)
+@article{liang1986gee,
+  title   = {Longitudinal data analysis using generalized linear models},
+  author  = {Liang, Kung-Yee and Zeger, Scott L.},
+  journal = {Biometrika},
+  volume  = {73},
+  number  = {1},
+  pages   = {13--22},
+  year    = {1986},
+  doi     = {10.1093/biomet/73.1.13}
+}
+
+% verified 2026-12-04 via https://jhr.uwpress.org/lookup/doi/10.3368/jhr.50.2.317 (DOI landing page)
+@article{cameron2015cluster,
+  title   = {A Practitioner's Guide to Cluster-Robust Inference},
+  author  = {Cameron, A. Colin and Miller, Douglas L.},
+  journal = {Journal of Human Resources},
+  volume  = {50},
+  number  = {2},
+  pages   = {317--372},
+  year    = {2015},
+  doi     = {10.3368/jhr.50.2.317}
+}
+
+% verified 2026-12-04 via Crossref DOI record https://api.crossref.org/works/10.1080/01621459.1927.10502953
+@article{wilson1927probable,
+  title   = {Probable Inference, the Law of Succession, and Statistical Inference},
+  author  = {Wilson, Edwin B.},
+  journal = {Journal of the American Statistical Association},
+  volume  = {22},
+  number  = {158},
+  pages   = {209--212},
+  year    = {1927},
+  doi     = {10.1080/01621459.1927.10502953}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2510.06658 (venue per arXiv comments: "Accepted at SIGIR-AP 2025")
+@inproceedings{he2025hide,
+  title         = {Can We Hide Machines in the Crowd? Quantifying Equivalence in {LLM}-in-the-loop Annotation Tasks},
+  author        = {He, Jiaman and Leng, Zikang and McKay, Dana and Spina, Damiano and Trippas, Johanne R.},
+  booktitle     = {Proceedings of SIGIR-AP 2025},
+  year          = {2025},
+  eprint        = {2510.06658},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2510.06658}
+}
+
+% verified 2026-12-04 via https://icml.cc/virtual/2026/79993 (OpenReview id mRzfHyrPvS)
+@inproceedings{sneiderman2026topk,
+  title     = {When Top-k Truncation Is Not the Bottleneck: An Equivalence-Test Audit of {LLM} Logprob Calibration},
+  author    = {Sneiderman, Robert},
+  booktitle = {ICML 2026 Hypothesis Testing Workshop},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=mRzfHyrPvS}
+}
+
+% =====================================================================
+% 11. Contamination and procedurally generated / dynamic benchmarks
+% =====================================================================
+
+% verified 2026-12-04 via https://arxiv.org/abs/2410.05229 (venue per arXiv comments: "ICLR camera ready")
+@inproceedings{mirzadeh2025gsmsymbolic,
+  title         = {{GSM-Symbolic}: Understanding the Limitations of Mathematical Reasoning in Large Language Models},
+  author        = {Mirzadeh, Iman and Alizadeh, Keivan and Shahrokhi, Hooman and Tuzel, Oncel and Bengio, Samy and Farajtabar, Mehrdad},
+  booktitle     = {International Conference on Learning Representations (ICLR)},
+  year          = {2025},
+  eprint        = {2410.05229},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2410.05229}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2309.17167 (venue per arXiv comments: "ICLR 2024 spotlight")
+@inproceedings{zhu2024dyval,
+  title         = {{DyVal}: Dynamic Evaluation of Large Language Models for Reasoning Tasks},
+  author        = {Zhu, Kaijie and Chen, Jiaao and Wang, Jindong and Gong, Neil Zhenqiang and Yang, Diyi and Xie, Xing},
+  booktitle     = {International Conference on Learning Representations (ICLR)},
+  year          = {2024},
+  eprint        = {2309.17167},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2309.17167}
+}
+
+% verified 2026-12-04 via https://arxiv.org/abs/2405.00332 (venue per arXiv comments: "2024 NeurIPS Camera Ready (Datasets and Benchmarks Track)")
+@inproceedings{zhang2024gsm1k,
+  title         = {A Careful Examination of Large Language Model Performance on Grade School Arithmetic},
+  author        = {Zhang, Hugh and Da, Jeff and Lee, Dean and Robinson, Vaughn and Wu, Catherine and Song, Will and Zhao, Tiffany and Raja, Pranav and Zhuang, Charlotte and Slack, Dylan and Lyu, Qin and Hendryx, Sean and Kaplan, Russell and Lunati, Michele and Yue, Summer},
+  booktitle     = {Advances in Neural Information Processing Systems (NeurIPS 2024), Datasets and Benchmarks Track},
+  year          = {2024},
+  eprint        = {2405.00332},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2405.00332}
+}
+
+% verified 2026-12-04 via https://aclanthology.org/2023.findings-emnlp.722/ and https://aclanthology.org/2023.findings-emnlp.722.bib
+@inproceedings{sainz2023trouble,
+  title     = {{NLP} Evaluation in trouble: On the Need to Measure {LLM} Data Contamination for each Benchmark},
+  author    = {Sainz, Oscar and Campos, Jon and Garc{\'i}a-Ferrero, Iker and Etxaniz, Julen and de Lacalle, Oier Lopez and Agirre, Eneko},
+  editor    = {Bouamor, Houda and Pino, Juan and Bali, Kalika},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2023},
+  month     = dec,
+  year      = {2023},
+  address   = {Singapore},
+  publisher = {Association for Computational Linguistics},
+  pages     = {10776--10787},
+  doi       = {10.18653/v1/2023.findings-emnlp.722},
+  url       = {https://aclanthology.org/2023.findings-emnlp.722/}
+}
+
+% =====================================================================
+% 12. Vendor (Anthropic) prompt-engineering guidance
+% =====================================================================
+
+% verified 2026-12-04 via https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+@misc{anthropic2026bestpractices,
+  title        = {Prompting best practices},
+  author       = {{Anthropic}},
+  howpublished = {Claude Platform documentation},
+  url          = {https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices},
+  note         = {Accessed 2026-12-04}
+}
+
+% verified 2026-12-04 via https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations
+@misc{anthropic2026hallucinations,
+  title        = {Reduce hallucinations},
+  author       = {{Anthropic}},
+  howpublished = {Claude Platform documentation},
+  url          = {https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations},
+  note         = {Accessed 2026-12-04}
+}
+
+% verified 2026-12-04 via https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5
+@misc{anthropic2026opus5,
+  title        = {Prompting {Claude Opus 5}},
+  author       = {{Anthropic}},
+  howpublished = {Claude Platform documentation},
+  url          = {https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5},
+  note         = {Accessed 2026-12-04}
+}
+
+% verified 2026-12-04 via https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5
+@misc{anthropic2026opus55,
+  title        = {Prompting {Claude Opus 5.5}},
+  author       = {{Anthropic}},
+  howpublished = {Claude Platform documentation},
+  url          = {https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5},
+  note         = {Accessed 2026-12-04}
+}
+
+% verified 2026-12-04 via https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5
+@misc{anthropic2026sonnet55,
+  title        = {Prompting {Claude Sonnet 5.5}},
+  author       = {{Anthropic}},
+  howpublished = {Claude Platform documentation},
+  url          = {https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5},
+  note         = {Accessed 2026-12-04}
+}
+
+% verified 2026-12-04 via https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5
+@misc{anthropic2026haiku55,
+  title        = {Prompting {Claude Haiku 5.5}},
+  author       = {{Anthropic}},
+  howpublished = {Claude Platform documentation},
+  url          = {https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5},
+  note         = {Accessed 2026-12-04}
+}
+
+% verified 2026-12-04 by the orchestrator via the reference list of
+% https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method (JSTOR 4615733, MR 0538597);
+% the JSTOR page itself was not reachable from this environment (secondary verification only).
+@article{holm1979simple,
+  title   = {A Simple Sequentially Rejective Multiple Test Procedure},
+  author  = {Holm, Sture},
+  journal = {Scandinavian Journal of Statistics},
+  year    = {1979},
+  volume  = {6},
+  number  = {2},
+  pages   = {65--70}
+}

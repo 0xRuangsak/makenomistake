@@ -2,7 +2,8 @@
 """Grade collected responses against the algorithmic answer key.
 
     python scripts/grade_responses.py pilot
-    python scripts/grade_responses.py main
+    python scripts/grade_responses.py m1      # one stage
+    python scripts/grade_responses.py main    # combine graded stage files
 
 Reads results/raw/<plan>.jsonl and datasets/*.jsonl; writes
 results/processed/graded_<plan>.csv (one row per job) using the preregistered
@@ -29,8 +30,30 @@ FIELDS = ["job_id", "plan", "seq", "chunk", "question_id", "category", "level",
           "system_hash", "tools_hash", "is_using_overage", "n_attempts"]
 
 
+STAGES = ["m1", "m2", "m3", "m4"]
+
+
+def combine_main():
+    """graded_main.csv = union of the graded stage files (the `plan` column names the stage)."""
+    parts = [ROOT / "results" / "processed" / f"graded_{st}.csv" for st in STAGES]
+    rows = []
+    for path in parts:
+        if path.exists():
+            with path.open() as f:
+                rows.extend(csv.DictReader(f))
+    out = ROOT / "results" / "processed" / "graded_main.csv"
+    with out.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    print(f"main: combined {len(rows)} rows from {[p.stem for p in parts if p.exists()]} -> "
+          f"{out.relative_to(ROOT)}")
+
+
 def main():
     plan = sys.argv[1]
+    if plan == "main":
+        return combine_main()
     key = {}
     for path in sorted((ROOT / "datasets").glob("*.jsonl")):
         if path.stem.endswith("_unused"):
