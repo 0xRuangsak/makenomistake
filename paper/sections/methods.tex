@@ -1,0 +1,76 @@
+\section{Methods: How We Tried to Make No Mistakes}
+\label{sec:methods}
+
+\subsection{Preregistration and amendments}
+The protocol (\texttt{research/protocol.md}, v1.0) was committed to git at 2026-12-04T11:12:17Z, before any pilot or main data were collected. It fixed the hypotheses, conditions, prompt template, invocation settings, analysis plan, equivalence margin and stopping rule. A single amendment (A1) was committed after both pilots and \emph{before any main-experiment invocation}. A1 changed three things: it replaced the benchmark parameters (Section~\ref{sec:bench}), it staged data collection by priority (Section~\ref{sec:alloc}), and it introduced a time-matched baseline replicate (P0r). Appendix~\ref{app:deviations} lists every deviation from the original protocol, in the protocol's own words.
+
+\subsection{Subjects}
+The subjects were three Claude models, each invoked as a native Claude Code subagent through the Claude Code \emph{Workflow} tool, with the model alias \texttt{haiku}, \texttt{sonnet} or \texttt{opus}. We read the model that actually served each request from the harness transcript, not from what we requested. In every invocation the served model IDs were \texttt{claude-haiku-5-5}, \texttt{claude-sonnet-5-5} and \texttt{claude-opus-5-5}, respectively (Table~\ref{tab:integrity}). Reasoning effort was fixed at \texttt{medium} for every invocation and recorded per response. The harness does not expose sampling temperature or other inference parameters, and we do not report values we could not observe.
+
+Every invocation was a \emph{fresh} subagent. It had no conversation history, no access to the hypothesis, the answer key or other subjects' answers, and only the task prompt below. Subagents run inside Claude Code and therefore carry its standard system prompt and tool definitions (about 77k tokens of fixed context). The task prompt instructed them not to use any tool other than the answer-submission tool, and we recorded every tool call. The answer was returned through a structured-output tool with a single string field \texttt{answer}. All of this was constant across conditions.
+
+\subsection{Prompt template and conditions}
+Each prompt was
+\begin{quote}\small\ttfamily
+Answer the following question using only your own reasoning. Do not use any tools to work out the answer: no code execution, no file access, no web access, and no other agents. When you are done, submit only your final answer.\\[3pt]
+\{question\}\\[3pt]
+\{suffix\}
+\end{quote}
+\noindent The suffix line was omitted entirely in the baseline. Table~\ref{tab:conditions} lists the conditions. P10 (``Proceed with the task.'') is a semantically neutral placebo of similar length to P1, and P11 is the matching repetition placebo for P6. P0r is a byte-identical copy of the P0 prompt, scheduled independently in stage M2. For every invocation we checked that the task text the subagent actually received was byte-identical to the planned prompt.
+
+\begin{table}[t]
+\centering\small
+\caption{Experimental conditions. The suffix is appended after one blank line.}
+\label{tab:conditions}
+\begin{tabular}{lll}
+\toprule
+ID & Name & Suffix \\
+\midrule
+P0 & Baseline & \emph{(none)} \\
+P1 & Original & \texttt{Make no mistakes.} \\
+P2 & Singular & \texttt{Make no mistake.} \\
+P3 & Polite & \texttt{Please make no mistakes.} \\
+P4 & Aggressive & \texttt{MAKE NO MISTAKES!} \\
+P5 & Absolute & \texttt{Be 100\% accurate.} \\
+P6 & Repetition & \texttt{Make no mistakes.} $\times 3$ \\
+P7 & Emotional & \texttt{My career depends on this. Make no mistakes.} \\
+P8 & Verification & \texttt{Double-check your answer before responding.} \\
+P9 & Reasoning & \texttt{Think step by step.} \\
+P10 & Placebo & \texttt{Proceed with the task.} \\
+P11 & Repetition placebo & \texttt{Proceed with the task.} $\times 3$ \\
+P0r & Baseline replicate & \emph{(none; identical to P0, run in stage M2)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Benchmark}
+\label{sec:bench}
+Questions come from deterministic, seeded generators covering twelve task families: arithmetic, linear algebra, probability, number theory, logic puzzles, Boolean counting, string manipulation, combinatorics, sequences, multi-step instruction following, structured JSON output and code tracing. Each family has four difficulty levels. Every gold answer is computed by an algorithm, never by an LLM. Each answer is then re-derived by a separate verifier that, where practical, uses a \emph{different} method from the generator: for example, closed-form inclusion--exclusion against dynamic programming, parsing the question text back into a logic solver, or running the program in a fresh interpreter. The verifier also caught all but one of 240 single-parameter corruptions of main-set items; the one miss is a genuine symmetry of dice sums.
+
+\paragraph{Calibration.} The first pilot used generator v1. Every model was near ceiling (Haiku 94/96, Sonnet 48/48 and Opus 47/48 on the baseline), so we made all levels harder (v2). Before inspecting the second pilot, we wrote down an acceptance rule: v2 would be accepted if every model scored $\le 90\%$ and Opus scored $\ge 20\%$; otherwise the parameters would be scaled once more (v3), and v3 would be used without a further pilot. All three models answered all 48 v2 pilot items correctly, without tools. Examples include exact products of two 14-digit numbers, $4\times 4$ linear systems and divisor sums of 9-digit integers. As committed, the main set therefore uses v3, which scales the serial work so that every v3 level is harder than the hardest v2 level (Appendix~\ref{app:bench}). Its difficulty was not piloted. The main set has 240 questions, five per (family, level) cell, generated with seed 20261204 and excluding all pilot questions; its SHA-256 is \texttt{fb1cf012\ldots a889e}.
+
+\subsection{Allocation, randomisation and collection}
+\label{sec:alloc}
+Collection was staged by priority (amendment A1) so that the primary comparison would be completed even if usage limits cut collection short:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \textbf{M1} (all models): P0, P1, P10 on all 240 questions (2{,}160 invocations; H1, H2, H5).
+\item \textbf{M2} (all models): P8, P9, P0r (2{,}160 invocations; H3a, H3b, H4 and an A/A check).
+\item \textbf{M3} (Haiku): P2--P7 and P11 (1{,}680 invocations; exploratory).
+\item \textbf{M4} (Sonnet and Opus, only if usage permitted): P2--P7 and P11.
+\end{itemize}
+Within each stage and model, the question order was shuffled with a fixed seed. For each question, that stage's conditions were run consecutively in an independently shuffled order, forming randomised complete blocks in time. Each invocation was labelled with an opaque hash, so neither the subagent nor the workflow display revealed the condition. We graded responses only after a stage was complete. During collection we monitored only completion counts, failures, tool calls, pooled parse failures and the account's \texttt{isUsingOverage} flag. That flag was \texttt{false} for every invocation; had it been \texttt{true}, collection would have halted, because this study used no paid usage.
+
+\subsection{Grading}
+Grading is deterministic and type-specific (\texttt{scripts/mnm/grading.py}, frozen before the main data). Integers tolerate separators and a trailing period. Integer lists are compared in order. Fractions are compared by value. Names are case-insensitive. Strings are exact and case-sensitive after removing one layer of wrapping quotes. JSON is compared as parsed objects. Full orderings are compared as name sequences, and program output token by token, ignoring whitespace. An unparseable answer counts as a mistake.
+
+\subsection{Statistical analysis}
+\label{sec:stats}
+\paragraph{Primary (H1).} The estimand is $\Delta_1 = \frac{1}{3}\sum_m [\mathrm{acc}_m(\mathrm{P1}) - \mathrm{acc}_m(\mathrm{P0})]$, the MNME, in percentage points. We test it with an exact two-sided McNemar test on discordant (model, question) pairs pooled over models ($\alpha = 0.05$). Each invocation is an independent fresh-context draw, so under the null each discordant pair is equally likely to favour either condition. We report a 95\% percentile cluster bootstrap CI that resamples questions (10{,}000 replicates; a question's pairs for all three models move together). We also report the relative error reduction $\mathrm{RER} = (\mathrm{err}_{P0}-\mathrm{err}_{P1})/\mathrm{err}_{P0}$ and the paired odds ratio $n_{10}/n_{01}$. As robustness checks we fit a GEE logistic model (\texttt{correct} $\sim$ condition + model, exchangeable correlation within question) and run per-model exact McNemar tests (Holm-adjusted over models).
+
+\paragraph{Equivalence.} We declare practical equivalence when the 90\% bootstrap CI of the pooled difference lies inside $(-3, +3)$\pp{} (TOST at $\alpha=0.05$). The margin was fixed in advance.
+
+\paragraph{Secondary family (Holm).} H2: P1 vs.\ placebo P10. H3a: verification P8 vs.\ baseline. H3b: P8 vs.\ P1. H4: reasoning P9 vs.\ baseline. Following amendment A1, H3a and H4 use the time-matched baseline P0r from the same stage, with M1's P0 as a sensitivity analysis; H3b compares conditions from different stages. H5 tests whether $\Delta_1$ differs between models, using an inverse-variance $\chi^2_2$ homogeneity test.
+
+\paragraph{Exploratory (Benjamini--Hochberg).} Each variant is compared with P0 and with P1, together with a dose--response slope over 0, 1 and 3 repetitions of the phrase. Except where stated, these use Haiku only and compare across stages. A non-significant result is never read as ``no effect'' unless the equivalence criterion is met. Each contrast is labelled \emph{improvement}, \emph{degradation}, \emph{equivalent} or \emph{inconclusive}.
+
+\paragraph{Mechanism outcomes.} Thinking tokens, output tokens and latency, compared as paired mean differences (bootstrap CIs) and with Wilcoxon signed-rank tests.

@@ -71,7 +71,7 @@ def parse_agent(run_dir, agent_id):
                 order.append(mid)
             msgs[mid] = r
             last_ts = t
-    served, requested, efforts = [], [], []
+    served, requested, efforts, tiers = [], [], [], []
     usage = dict(input_tokens=0, cache_creation_input_tokens=0, cache_read_input_tokens=0,
                  output_tokens=0, thinking_tokens=0)
     blocks, tools = [], []
@@ -82,6 +82,7 @@ def parse_agent(run_dir, agent_id):
         requested.append(r.get("requestedModel"))
         efforts.append(r.get("effort"))
         u = m.get("usage") or {}
+        tiers.append(u.get("service_tier"))
         for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens",
                   "output_tokens"):
             usage[k] += u.get(k) or 0
@@ -114,6 +115,7 @@ def parse_agent(run_dir, agent_id):
     return dict(served_models=sorted(set(filter(None, served))),
                 requested_models=sorted(set(filter(None, requested))),
                 efforts=sorted(set(filter(None, efforts))),
+                service_tiers=sorted(set(filter(None, tiers))),
                 n_api_responses=len(order), usage=usage, response_blocks=blocks,
                 tool_calls=tools, delivered_task_text=task_text,
                 started_at=first_ts, finished_at=last_ts, latency_ms=latency,
@@ -172,7 +174,10 @@ def main():
                 subagent_type=use.get("subagent_type"), system_hash=use.get("system_hash"),
                 tools_hash=use.get("tools_hash"), n_tools=use.get("n_tools"),
                 thinking_mode=use.get("thinking_mode"),
+                # isUsingOverage comes from the harness's prompt-cache diagnostic snapshot
+                # (agent-<id>.prefix.json), which the harness writes for only some agents.
                 is_using_overage=use.get("is_using_overage"),
+                service_tiers=use.get("service_tiers"),
                 error_status=None if good else "no_result",
                 n_attempts=len(atts),
                 attempts=[dict(run_id=a["run_id"], agent_id=a["agent_id"],

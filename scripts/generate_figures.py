@@ -186,7 +186,8 @@ def fig_by_difficulty(df, models):
                 continue
             acc = s.groupby("level").correct.mean() * 100
             ax.plot(acc.index, acc.values, ls=ls, marker=mk, ms=5, lw=1.6, color=MODEL_COLORS[m],
-                    mec="white", mew=0.8, label=SHORT[c].split(" ", 1)[0] + " " + SHORT[c].split(" ", 1)[1][:18])
+                    mec="white", mew=0.8, label={"P0": "P0 baseline", "P1": "P1 Make no mistakes.",
+                                                 "P10": "P10 placebo"}[c])
         ax.set_title(MODEL_LABEL[m], loc="left", fontsize=9.5, color=TEXT)
         ax.set_xticks([1, 2, 3, 4])
         ax.set_xlabel("Difficulty level")
@@ -236,7 +237,9 @@ def main():
     A = json.loads((ROOT / "results" / "processed" / f"analysis_{plan}.json").read_text())
     models = [m for m in ["haiku", "sonnet", "opus"] if m in set(df.requested_model)]
     fig_overall(df, models)
-    fig_delta_all(df, models)
+    # P8/P9 are compared with the time-matched baseline replicate P0r (amendment A1.4);
+    # the P0r row itself is the A/A check against P0.
+    fig_delta_all(df, models, ref_by_cond={"P8": "P0r", "P9": "P0r"})
     fig_forest_h1(A)
     fig_by_category(A)
     fig_by_difficulty(df, models)
@@ -249,8 +252,11 @@ def main():
                "Does asking nicely (P3) or shouting (P4) help? (vs P0)")
     fig_family(df, models, ["P1", "P10"], "P0", "fig8_placebo",
                "Treatment (P1) vs placebo (P10), each vs P0")
-    fig_family(df, models, ["P1", "P5", "P7", "P8", "P9"], "P0", "fig9_verification_vs_insistence",
-               "Insistence (P1, P5, P7) vs verification (P8) and reasoning (P9), each vs P0")
+    present = [c for c in ["P1", "P5", "P7", "P8", "P9"] if c in set(df.condition)]
+    if len(present) >= 2:
+        fig_delta_all(df, models, name="fig9_verification_vs_insistence", conds=present,
+                      ref_by_cond={"P8": "P0r", "P9": "P0r"},
+                      title="Insistence (P1, P5, P7) vs verification (P8) and reasoning (P9)")
     fig_tokens(df, models)
     print(f"figures written to {FIG.relative_to(ROOT)}/")
 

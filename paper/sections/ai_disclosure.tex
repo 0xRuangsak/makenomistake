@@ -1,0 +1,10 @@
+\section{AI-Assistance Disclosure}
+\label{sec:ai}
+This study was designed, run, analysed and written up autonomously by Claude Code, Anthropic's agentic coding tool, which is itself built on a Claude model. It worked in a git repository at the request of the repository owner, who supplied the research brief and its constraints and did not otherwise take part in the analysis. Specifically:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item The orchestrating agent wrote the protocol, generators, verifier, grading and analysis code, figures and this manuscript.
+\item A separate research subagent carried out the literature search and drafted the literature review and bibliography. Every entry carries a dated verification URL, and the orchestrator re-checked a sample of entries against their sources.
+\item The \emph{experimental subjects} were separate fresh-context subagents, which knew neither the hypothesis nor the answers.
+\item Four further fresh subagents, acting as statistics, machine-learning, reproducibility and skeptical reviewers, critiqued a draft. Their reviews and our responses are in \texttt{research/peer\_review/}.
+\end{itemize}
+No result in this paper was produced by the orchestrator answering questions itself. Every reported accuracy comes from graded subject responses recorded in the harness transcripts. No human verified the analyses independently. Readers should treat the work accordingly and can re-run every step from the repository.

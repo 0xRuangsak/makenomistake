@@ -1,0 +1,16 @@
+\input{sections/appendix_bench}
+
+\section{Deviations from the preregistered protocol}
+\label{app:deviations}
+Every deviation was recorded before the affected data were analysed. The full text is in \texttt{research/protocol.md} (Amendment A1) and \texttt{research/experiment\_log.md}.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Benchmark recalibrated twice.} §5.1 allowed only levels 3--4 to be made harder for families whose level-4 items were all solved. After pilot 1, every level was at ceiling, so we made all levels harder (v2). Pilot 2 then failed its pre-written acceptance rule (144/144 correct), so v3 was built and used without a further pilot, as that rule specified. The registered main-set hash (\texttt{bcfc58ee\ldots}) belongs to a superseded set that no subject ever saw. The analysed set is \texttt{fb1cf012\ldots}.
+\item \textbf{Pilot-2 thinking tokens used for calibration.} The pilot-2 note said those data would be used ``only for this decision and for cost estimation''. We additionally looked at per-category P0 thinking-token counts when choosing how far to scale v3. Pilot 2 contained no condition contrasts.
+\item \textbf{Staged allocation.} The registered plan ran P0, P1, P10, P8 and P9 together for all models (M1) and interleaved Haiku's variants with them (M2). Amendment A1 reordered collection into M1 (P0/P1/P10), M2 (P8/P9/P0r), M3 (Haiku variants) and M4 (other variants, optional), to protect the primary comparison against usage limits.
+\item \textbf{H3a and H4 baseline.} These contrasts use the time-matched replicate P0r instead of M1's P0. The P0-based versions are reported as sensitivity analyses.
+\item \textbf{Two answer types added before the main data:} full orderings (\texttt{namelist}) and printed program output (\texttt{pyout}).
+\end{enumerate}
+
+\section{Data integrity}
+\label{app:integrity}
+\input{generated/integrity}

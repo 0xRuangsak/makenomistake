@@ -1,0 +1,15 @@
+\section{Introduction: A Modest Request}
+\label{sec:intro}
+
+Prompting folklore holds that you can improve a language model's work by ending your request with \phrase{} The phrase is appealing: it costs three words, asks for exactly what everyone wants, and implies that the model was otherwise planning to make some mistakes. It is also, as far as we can tell, untested. We found no peer-reviewed study of the phrase. The few public tests are informal: they use a handful of runs per condition and report confidence intervals wide enough to include large effects in either direction \citep{spielerando2026makenomistakes,luu2026agentic,eahd2026folklore}.
+
+This paper asks a narrow, falsifiable question: \emph{does appending \phrase{} to a prompt change the probability that a Claude model answers an objectively gradable question correctly?} We answer it with a preregistered, paired, placebo-controlled experiment. The subjects are three current Claude models (Haiku, Sonnet and Opus), each run as a fresh-context, tool-less Claude Code subagent. The questions are generated algorithmically, and every gold answer is verified independently. Our contributions are:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item A preregistered protocol (git-timestamped before any data) with a primary hypothesis, a Holm-corrected secondary family, an exploratory family, a practical-equivalence margin of $\pm 3$\pp, and a public record of every amendment.
+  \item A deterministic benchmark generator covering twelve task families at four difficulty levels. Every answer is re-derived by independent code. The benchmark was recalibrated twice after two pilots showed ceiling effects; both recalibrations are documented.
+  \item A paired comparison of \phrase{} against a no-suffix baseline, a length-matched placebo (``Proceed with the task.''), a verification instruction, a reasoning instruction, and (for Haiku) singular, polite, shouting, absolute, repeated and emotional variants.
+  \item A reproducible pipeline that extracts the served model identity, effort setting, token usage and prompt-delivery integrity from the harness's own transcripts. Nothing in the dataset is simulated or imputed.
+\end{enumerate}
+
+Throughout, we call the paired accuracy difference between \phrase{} and the baseline the \emph{Make No Mistakes Effect} (MNME). The name is descriptive; MNME is an ordinary paired difference in percentage points, not a new statistic. We report it with its relative error reduction (RER), the fraction of baseline errors removed by the phrase.
