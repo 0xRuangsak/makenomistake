@@ -27,7 +27,7 @@ FIELDS = ["job_id", "plan", "seq", "chunk", "question_id", "category", "level",
           "visible_text_chars", "input_tokens", "cache_creation_input_tokens",
           "cache_read_input_tokens", "output_tokens", "thinking_tokens", "latency_ms",
           "n_api_responses", "invocation_id", "batch_id", "started_at", "finished_at",
-          "system_hash", "tools_hash", "is_using_overage", "n_attempts"]
+          "system_hash", "tools_hash", "is_using_overage", "service_tiers", "n_attempts"]
 
 
 STAGES = ["m1", "m2", "m3", "m4"]
@@ -96,6 +96,7 @@ def main():
             started_at=r.get("started_at"), finished_at=r.get("finished_at"),
             system_hash=r.get("system_hash"), tools_hash=r.get("tools_hash"),
             is_using_overage=r.get("is_using_overage"),
+            service_tiers="|".join(r.get("service_tiers") or []),
             n_attempts=r.get("n_attempts")))
     out = ROOT / "results" / "processed" / f"graded_{plan}.csv"
     out.parent.mkdir(parents=True, exist_ok=True)

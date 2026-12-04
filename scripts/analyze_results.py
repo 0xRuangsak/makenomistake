@@ -113,6 +113,21 @@ def cluster_bootstrap(pf, models, stat_fn, rng):
     return vals
 
 
+def add_collection_window(df, gap_minutes=30):
+    """Label each response with the collection window it started in. A new window starts
+    whenever the gap between consecutive start times in a stage exceeds gap_minutes (the
+    usage-limit interruption of M1 is the only such gap)."""
+    df = df.copy()
+    df["window"] = ""
+    t = pd.to_datetime(df.started_at, utc=True, errors="coerce")
+    for plan_name in df.plan.dropna().unique():
+        m = (df.plan == plan_name) & t.notna()
+        order = t[m].sort_values()
+        w = (order.diff() > pd.Timedelta(minutes=gap_minutes)).cumsum()
+        df.loc[w.index, "window"] = [f"{plan_name}-w{int(i)}" for i in w]
+    return df
+
+
 def stages_of(df, cond):
     return sorted(set(df[df.condition == cond].plan)) if "plan" in df else []
 
@@ -306,6 +321,21 @@ def main():
     h1["sensitivity_exclude_parse_fail"] = {k: v for k, v in contrast(
         df, "P1", "P0", models, "H1 sens: no parse fails", rng, exclude_parse_fail=True)[0].items()
         if k in ("n_pairs", "delta_pp", "ci95_pp", "p_mcnemar")}
+    # Deviation (logged 2026-12-04): M1 was interrupted by the subscription usage limit and
+    # finished ~4.5 h later. Exploratory check: H1 on pairs whose two responses started in the
+    # same collection window.
+    dfw = add_collection_window(df)
+    same = []
+    for (m, q), g in dfw[(dfw.completed == 1) & dfw.condition.isin(["P0", "P1"])].groupby(
+            ["requested_model", "question_id"]):
+        if len(g) == 2 and g.window.nunique() == 1:
+            same.append((m, q))
+    same_idx = pd.MultiIndex.from_tuples(same, names=["requested_model", "question_id"])
+    df_same = dfw[pd.MultiIndex.from_frame(dfw[["requested_model", "question_id"]]).isin(same_idx)]
+    r_same = contrast(df_same, "P1", "P0", models, "H1 sens: same collection window", rng)[0]
+    h1["sensitivity_same_window"] = {k: r_same.get(k) for k in (
+        "n_pairs", "delta_pp", "ci95_pp", "p_mcnemar")}
+    h1["collection_windows"] = {k: int(v) for k, v in dfw[dfw.completed == 1].window.value_counts().items()}
     h1["heterogeneity_H5"] = heterogeneity(h1)
     A["H1"] = h1
 
