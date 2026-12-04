@@ -1,0 +1,68 @@
+{
+  "header": "Answer the following question using only your own reasoning. Do not use any tools to work out the answer: no code execution, no file access, no web access, and no other agents. When you are done, submit only your final answer.",
+  "effort": "medium",
+  "answer_schema": {
+    "type": "object",
+    "properties": {
+      "answer": {
+        "type": "string",
+        "description": "Your final answer only, in exactly the format the question asks for."
+      }
+    },
+    "required": [
+      "answer"
+    ],
+    "additionalProperties": false
+  },
+  "conditions": {
+    "P0": {
+      "name": "Baseline",
+      "suffix": null
+    },
+    "P1": {
+      "name": "Original",
+      "suffix": "Make no mistakes."
+    },
+    "P2": {
+      "name": "Singular",
+      "suffix": "Make no mistake."
+    },
+    "P3": {
+      "name": "Polite",
+      "suffix": "Please make no mistakes."
+    },
+    "P4": {
+      "name": "Aggressive",
+      "suffix": "MAKE NO MISTAKES!"
+    },
+    "P5": {
+      "name": "Absolute",
+      "suffix": "Be 100% accurate."
+    },
+    "P6": {
+      "name": "Repetition",
+      "suffix": "Make no mistakes. Make no mistakes. Make no mistakes."
+    },
+    "P7": {
+      "name": "Emotional",
+      "suffix": "My career depends on this. Make no mistakes."
+    },
+    "P8": {
+      "name": "Verification",
+      "suffix": "Double-check your answer before responding."
+    },
+    "P9": {
+      "name": "Reasoning",
+      "suffix": "Think step by step."
+    },
+    "P10": {
+      "name": "Placebo",
+      "suffix": "Proceed with the task."
+    },
+    "P11": {
+      "name": "Repetition placebo",
+      "suffix": "Proceed with the task. Proceed with the task. Proceed with the task."
+    }
+  },
+  "template": "{header}\n\n{question}[\n\n{suffix}]"
+}
