@@ -11,19 +11,25 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 def test_deterministic():
     a = generate_dataset("main", 20_261_204, 1)
     b = generate_dataset("main", 20_261_204, 1)
-    assert a[0]["generator_version"] == 2
+    assert a[0]["generator_version"] == 3
     assert a == b
     assert len(a) == len(CATEGORIES) * len(LEVELS)
 
 
 def test_committed_datasets_match_generator():
     import generate_benchmarks as gb
-    exclude = set()
-    for split, (seed, per_cell, version) in gb.SPLITS.items():
-        on_disk = [json.loads(l) for l in (ROOT / "datasets" / f"{split}.jsonl").open()]
-        regen = generate_dataset(split, seed, per_cell, exclude=exclude, version=version)
-        exclude |= {r["question"] for r in regen}
-        assert [json.loads(json.dumps(r, sort_keys=True)) for r in regen] == on_disk
+    cache = {}
+    for stem in gb.OUTPUTS:  # every file in datasets/, including superseded ones
+        cache[stem] = gb.build(stem, cache)
+        on_disk = [json.loads(l) for l in (ROOT / "datasets" / f"{stem}.jsonl").open()]
+        assert [json.loads(json.dumps(r, sort_keys=True)) for r in cache[stem]] == on_disk, stem
+    assert sorted(p.stem for p in (ROOT / "datasets").glob("*.jsonl")) == sorted(gb.OUTPUTS)
+
+
+def test_live_splits_disjoint():
+    qs = [json.loads(l)["question"] for s in ("pilot", "pilot2", "main")
+          for l in (ROOT / "datasets" / f"{s}.jsonl").open()]
+    assert len(qs) == len(set(qs))
 
 
 def test_verifier_recomputes_all_main_items():

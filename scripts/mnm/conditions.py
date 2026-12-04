@@ -14,6 +14,9 @@ CONDITIONS = {
     "P10": ("Placebo", "Proceed with the task."),
     "P11": ("Repetition placebo",
             "Proceed with the task. Proceed with the task. Proceed with the task."),
+    # Amendment A1: a second, independently scheduled run of the baseline prompt (identical
+    # text to P0) in stage M2. Gives a time-matched baseline for H3a/H4 and an A/A check.
+    "P0r": ("Baseline replicate", None),
 }
 
 HEADER = ("Answer the following question using only your own reasoning. Do not use any "

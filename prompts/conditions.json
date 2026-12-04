@@ -62,6 +62,10 @@
     "P11": {
       "name": "Repetition placebo",
       "suffix": "Proceed with the task. Proceed with the task. Proceed with the task."
+    },
+    "P0r": {
+      "name": "Baseline replicate",
+      "suffix": null
     }
   },
   "template": "{header}\n\n{question}[\n\n{suffix}]"

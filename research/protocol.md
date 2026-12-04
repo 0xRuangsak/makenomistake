@@ -184,4 +184,36 @@ For each contrast: **significant improvement** (p < α after the relevant correc
 
 ## Amendments
 
-*(none yet)*
+### Amendment A1 — 2026-12-04T11:40Z (before any main-experiment data were collected)
+
+**Status when written:** pilot 1 (v1 items) and pilot 2 (v2 items, P0 only) complete; no main-set item has been shown to any subject. Pilot P1 responses (Haiku, 48 items) have not been compared with P0. Pilot 2 contains only P0, so no condition contrast exists in it.
+
+**A1.1 Benchmark recalibration: v1 → v2 → v3.**
+
+* *Pilot 1 (v1):* P0 accuracy was 98–100% for every model, with errors only on 3 of 192 P0 responses. §5.1 allowed only levels 3–4 of categories whose level-4 items were all solved to be made harder. Because levels 1–2 were also at ceiling, we made **all four levels** of every category harder (generator v2). This goes beyond what §5.1 allowed, and we record it here as a deviation.
+* *Pilot 2 (v2, P0 only, 48 items × 3 models):* the acceptance rule was written in `research/experiment_log.md` at 11:26Z, while pilot 2 was running and before any of its results were inspected: "v2 is accepted for the main experiment if every model's pilot-2 P0 accuracy is ≤ 90% and Opus's is ≥ 20%. Otherwise the level parameters are adjusted once more (v3) and v3 is accepted without a further pilot." **Result: 144/144 correct (100% for every model), so v2 was rejected.**
+* *Generator v3* (`scripts/mnm/benchmarks.py`; v1 and v2 frozen in `benchmarks_v1.py` and `benchmarks_v2.py`): it keeps the same 12 categories and 4 levels and mostly the same question templates. The amount of serial work is scaled so that **every v3 level is harder than the hardest v2 level**. Examples: 18–36-digit multiplication; 5×5 and 6×6 linear systems; sums of 7–10 dice; σ(n) and φ(n) for n with large prime cofactors; 8–10-person ordering puzzles; 7–8-variable Boolean counting; letter counting in strings of 300 and 600 characters; tables of 32–70 records; and longer recurrences and programs. Two templates are new: a four-divisor inclusion–exclusion count, and number-theory items whose prime cofactors have three digits. Both are re-derived independently by `scripts/verify_benchmarks.py`. As committed, **v3 is used without a further pilot**. The only pilot-2 information used to choose the v3 scaling is P0 correctness (all correct) and P0 thinking-token counts per category. *Risk accepted in advance:* v3 may still be near the ceiling for some models or may overshoot to the floor. The difficulty levels span a wide range so that at least some levels should be informative. Achieved P0 accuracy per model and level is reported whatever it turns out to be.
+* *Main set:* `datasets/main.jsonl`, v3, 240 items (5 per cell), seed 20261204. It is generated excluding all question texts of `pilot`, `pilot2` and both superseded main sets. **SHA-256: `fb1cf0124c9404be0bf9f19dbc0d1fe8dffb63faf9bc4b4a3463cd0caa3a889e`.** The superseded main sets are kept, never shown to a subject, as `datasets/main_v1_unused.jsonl` (bcfc58ee…, the hash registered in §5) and `datasets/main_v2_unused.jsonl` (84b2d08a…). `scripts/generate_benchmarks.py` reproduces all five dataset files byte for byte.
+
+**A1.2 Grading.** Two answer types were added with v2, before any main data, and are now frozen: `namelist` (full orderings in logic puzzles: alphabetic tokens in order, case-insensitive) and `pyout` (printed Python output compared token by token, ignoring whitespace). With this amendment the grading code (`scripts/mnm/grading.py`) is frozen for the main experiment.
+
+**A1.3 Staged allocation replacing §6.1.** Every invocation carries about 77k tokens of fixed subagent context, the harder v3 items need more reasoning, and the subscription's usage limits are unknown. We therefore reorder collection so that the primary comparison is completed first. Stages are run in this order, and each stage is its own plan (`results/plans/m1.jsonl` … `m4.jsonl`):
+
+| Stage | Models | Conditions | Invocations | Serves |
+|---|---|---|---|---|
+| M1 | Haiku, Sonnet, Opus | P0, P1, P10 | 3 × 240 × 3 = 2,160 | H1, H2, H5 |
+| M2 | Haiku, Sonnet, Opus | P8, P9, **P0r** | 2,160 | H3a, H3b, H4, A/A check |
+| M3 | Haiku | P2, P3, P4, P5, P6, P7, P11 | 1,680 | exploratory (§2.3) |
+| M4 | Sonnet, Opus (only if usage permits) | P2–P7, P11 | 3,360 | exploratory |
+
+**P0r** is the baseline prompt (byte-identical to P0), scheduled again inside the M2 blocks. Within a stage, randomisation follows §6.2: per model, a seeded shuffle of questions, with the stage's conditions shuffled within each question block. Workflows for the three models in a stage run concurrently.
+
+**A1.4 Analysis changes caused by staging.**
+
+* H1, H2 and H5 are unchanged; all of their conditions run within M1.
+* H3a (P8 vs baseline) and H4 (P9 vs baseline) are estimated against **P0r**, the time-matched baseline from the same stage and blocks, rather than against M1's P0. This is a deviation from §2.2. Because P0 and P0r are the same prompt, the contrast is the same in expectation; we also report the version against M1 P0 as a sensitivity analysis.
+* H3b (P8 vs P1) compares across stages (M2 vs M1) and is flagged as such.
+* **A/A check (new, descriptive):** P0r vs P0 on the same items. Its expected Δ is 0. The check measures within-question stochasticity and drift between stages, and serves as a calibration for every cross-stage comparison. M3/M4 exploratory contrasts are relative to M1's P0 and P1 and are also cross-stage.
+* The Holm family stays {H2, H3a, H3b, H4}. If M2 is incomplete, the family is restricted to the contrasts that were collected, and this is stated.
+
+**A1.5 Safeguards.** Every subagent request snapshot records `isUsingOverage`. If any invocation reports `true`, collection halts at once, because that would imply paid extra usage, which this study's zero-budget constraint forbids. Collection also stops when usage-limit errors persist. Monitoring during collection is limited to the quantities allowed by §6.5: completion counts, error counts, pooled parse failures, tool-call counts and the overage flag.

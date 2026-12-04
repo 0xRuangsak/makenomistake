@@ -45,7 +45,7 @@ def solve_linear_system(M, rhs):
 
 
 def bool_parse(text):
-    toks = re.findall(r"\(|\)|NOT|AND|OR|XOR|\b[A-F]\b", text)
+    toks = re.findall(r"\(|\)|NOT|AND|OR|XOR|\b[A-H]\b", text)
     pos = 0
 
     def atom():
@@ -111,10 +111,31 @@ def logic_answer_from_text(q):
         else:
             raise AssertionError(f"unrecognised clue: {line}")
     sols = []
-    for perm in itertools.permutations(people):
-        p = {name: i + 1 for i, name in enumerate(perm)}
-        if all(c(p) for c in checks):
-            sols.append(perm)
+    if n <= 8:
+        for perm in itertools.permutations(people):
+            p = {name: i + 1 for i, name in enumerate(perm)}
+            if all(c(p) for c in checks):
+                sols.append(perm)
+    else:
+        # depth-first search filling positions right to left; a clue is tested as soon as
+        # all names it mentions are placed (independent of the generator's search)
+        names_in = [set(re.findall(r"[A-Z][a-z]+", line)) & set(people)
+                    for line in re.findall(r"^- (.*)$", q, flags=re.M)]
+        p = {}
+
+        def dfs(slot, free):
+            if slot == 0:
+                sols.append(tuple(sorted(p, key=p.get)))
+                return
+            for name in list(free):
+                p[name] = slot
+                if all(c(p) for c, ns in zip(checks, names_in) if name in ns and ns <= p.keys()):
+                    free.discard(name)
+                    dfs(slot - 1, free)
+                    free.add(name)
+                del p[name]
+
+        dfs(n, set(people))
     assert len(sols) == 1, f"{len(sols)} solutions"
     return sols[0][ask - 1] if ask else ",".join(sols[0])
 
@@ -161,9 +182,27 @@ def expected(item):
             draws = list(itertools.combinations(range(len(marbles)), pr["k"]))
             hit = sum(1 for d in draws if sum(marbles[i] == "R" for i in d) == pr["j"])
             return frac_str(Fraction(hit, len(draws)))
+        if k == "dice" and pr["n"] > 6:
+            # closed-form inclusion-exclusion count (generator uses dynamic programming)
+            n, s = pr["n"], pr["s"]
+            ways = sum((-1) ** j * math.comb(n, j) * math.comb(s - 6 * j - 1, n - 1)
+                       for j in range(0, (s - n) // 6 + 1))
+            return frac_str(Fraction(ways, 6 ** n))
         if k == "dice":
             outs = list(itertools.product(range(1, 7), repeat=pr["n"]))
             return frac_str(Fraction(sum(1 for o in outs if sum(o) == pr["s"]), len(outs)))
+        if k == "hyper3" and pr["k"] > 5:
+            # ordered-draw probability: multinomial arrangements x falling factorials
+            r, b, g, i, j, kk = pr["r"], pr["b"], pr["g"], pr["i"], pr["j"], pr["k"]
+            l = kk - i - j
+
+            def ff(x, m):
+                out = 1
+                for t in range(m):
+                    out *= x - t
+                return out
+            arr = math.factorial(kk) // (math.factorial(i) * math.factorial(j) * math.factorial(l))
+            return frac_str(Fraction(arr * ff(r, i) * ff(b, j) * ff(g, l), ff(r + b + g, kk)))
         if k == "hyper3":
             marbles = ["R"] * pr["r"] + ["B"] * pr["b"] + ["G"] * pr["g"]
             draws = list(itertools.combinations(range(len(marbles)), pr["k"]))
@@ -196,6 +235,20 @@ def expected(item):
                     tot += d + (n // d if d * d != n else 0)
                 d += 1
             return str(tot)
+        if k == "phi" and pr["n"] > 10 ** 7:
+            # factor by trial division, then count units mod each prime power (CRT product)
+            n, out, d = pr["n"], 1, 2
+            while d * d <= n:
+                if n % d == 0:
+                    e = 0
+                    while n % d == 0:
+                        n //= d
+                        e += 1
+                    out *= d ** e - d ** (e - 1)
+                d += 1
+            if n > 1:
+                out *= n - 1
+            return str(out)
         if k == "phi":
             n = pr["n"]
             return str(sum(1 for x in range(1, n + 1) if math.gcd(x, n) == 1))
@@ -207,7 +260,7 @@ def expected(item):
         if q.startswith("Let "):
             env = {k2: v == "True" for k2, v in re.findall(r"([A-D]) = (True|False)", q)}
             return str(fn(env))
-        vars_ = sorted(set(re.findall(r"\b[A-F]\b", expr_text)))
+        vars_ = sorted(set(re.findall(r"\b[A-H]\b", expr_text)))
         return str(sum(1 for bits in itertools.product([False, True], repeat=len(vars_))
                        if fn(dict(zip(vars_, bits)))))
     if c == "string":
@@ -274,6 +327,19 @@ def expected(item):
                     else:
                         dp[i][j] = (dp[i - 1][j] if i else 0) + (dp[i][j - 1] if j else 0)
             return str(dp[a][b])
+        if k == "incl_excl4":
+            # inclusion-exclusion over non-empty subsets of {x, y, z}, minus those also
+            # divisible by w (the generator counts by brute force)
+            N, w = pr["N"], pr["w"]
+            lcm = lambda u, v: u * v // math.gcd(u, v)  # noqa: E731
+            tot = 0
+            for size in (1, 2, 3):
+                for sub in itertools.combinations((pr["x"], pr["y"], pr["z"]), size):
+                    L = 1
+                    for v in sub:
+                        L = lcm(L, v)
+                    tot += (-1) ** (size + 1) * (N // L - N // lcm(L, w))
+            return str(tot)
         if k == "incl_excl":
             N, x, y, z = pr["N"], pr["x"], pr["y"], pr["z"]
             lcm = lambda u, v: u * v // math.gcd(u, v)  # noqa: E731
@@ -338,7 +404,7 @@ def expected(item):
                 if p3 not in pref:
                     pref.append(p3)
             return "+".join(sorted(pref, reverse=True))
-    if c == "structured_output" and item.get("generator_version", 1) == 2:
+    if c == "structured_output" and item.get("generator_version", 1) >= 2:
         return structured_v2(pr)
     if c == "structured_output":
         recs, teams = pr["records"], pr["teams"]

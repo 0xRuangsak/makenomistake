@@ -1,10 +1,18 @@
-"""Deterministic generators for objectively gradable synthetic questions (v2).
+"""Deterministic generators for objectively gradable synthetic questions (v3).
 
-v2 (protocol amendment A1) replaces the v1 difficulty parameters after the
-pilot showed a ceiling effect (98-100% baseline accuracy for all models at every
-v1 level). The twelve categories and the four-level structure are unchanged;
-every level is substantially harder. v1 is preserved in benchmarks_v1.py and is
-used only to reproduce datasets/pilot.jsonl.
+Version history (see research/experiment_log.md and protocol amendment A1):
+  v1  benchmarks_v1.py  pilot 1: ceiling effect (98-100% baseline accuracy).
+  v2  benchmarks_v2.py  pilot 2: still at ceiling (144/144 correct, all models).
+  v3  this module       used for the main experiment WITHOUT a further pilot,
+                        as committed in the pilot-2 acceptance rule.
+
+v3 keeps the twelve categories, the four-level structure and (almost always)
+the v2 question templates, but scales the amount of serial work so that every
+v3 level is harder than the hardest v2 level (on which every model scored 100%):
+longer operands, larger systems, more variables, longer strings, more records,
+more iterations. Two templates are new (number-theory items with large prime
+cofactors and a four-divisor inclusion-exclusion count); both have independent
+checks in scripts/verify_benchmarks.py.
 
 Every generator takes a ``random.Random`` instance and a difficulty level
 (1 = easiest ... 4 = hardest) and returns a dict with:
@@ -29,22 +37,42 @@ from fractions import Fraction
 from mnm.benchmarks_v1 import (CATEGORIES, CATEGORY_ABBR, LEVELS, TEAMS, VOWELS, WORDS,
                                _clue_holds, _clue_text, _expr_eval, _expr_text, _factor,
                                _frac, _lin_term, _rand_expr, _rand_letters, _sigma, run_code)
+from mnm.benchmarks_v2 import (FRAC, INT, _count_solutions, _det_frac, _dice_count,
+                               _partitions, _paths_avoiding, _phi)
 
-GENERATOR_VERSION = 2
+GENERATOR_VERSION = 3
 
 NAMES = [
     "Alice", "Bruno", "Chen", "Dana", "Emeka", "Farah", "Gita", "Hugo", "Ivan", "Jun",
     "Kofi", "Lena", "Mateo", "Nadia", "Omar", "Priya", "Quinn", "Rosa", "Sven", "Tara",
     "Uma", "Victor", "Wen", "Ximena", "Yusuf", "Zara", "Aiko", "Bela", "Caio", "Dmitri",
-    "Elif", "Femi", "Goran", "Hana", "Ines", "Jonas",
+    "Elif", "Femi", "Goran", "Hana", "Ines", "Jonas", "Kenji", "Lucia", "Marek", "Nia",
+    "Oskar", "Paula", "Rafael", "Sana", "Tomas", "Ulla", "Vera", "Wiktor", "Yara", "Zoltan",
+    "Amara", "Bjorn", "Carmen", "Diego", "Esther", "Felix", "Greta", "Hassan", "Ilse", "Jamal",
+    "Kira", "Leon", "Maya", "Nils", "Olga", "Pedro", "Rania", "Sami", "Thea", "Viktor",
+    "Wanda", "Xavier", "Yosef", "Zeynep", "Anouk", "Boris", "Clara", "Dev", "Emil", "Freya",
 ]
-INT = "Give your answer as an integer."
-FRAC = "Give your answer as a fraction in lowest terms (for example: 3/8)."
+assert len(set(NAMES)) == len(NAMES) == 80
+
+
+def _is_prime(n):
+    if n < 2:
+        return False
+    i = 2
+    while i * i <= n:
+        if n % i == 0:
+            return False
+        i += 1
+    return True
+
+
+PRIMES_3D = [p for p in range(101, 1000) if _is_prime(p)]
+SMALL_PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31]
 
 
 # ---------------------------------------------------------------- arithmetic
 def gen_arithmetic(rng, level):
-    d = {1: 7, 2: 9, 3: 11, 4: 14}[level]
+    d = {1: 18, 2: 24, 3: 30, 4: 36}[level]
     a = rng.randint(10 ** (d - 1), 10 ** d - 1)
     b = rng.randint(10 ** (d - 1), 10 ** d - 1)
     return dict(question=f"Compute {a} × {b}. {INT}", answer=str(a * b), answer_type="int",
@@ -52,27 +80,9 @@ def gen_arithmetic(rng, level):
 
 
 # ------------------------------------------------------------------- algebra
-def _det_frac(M):
-    n = len(M)
-    A = [[Fraction(v) for v in row] for row in M]
-    det = Fraction(1)
-    for c in range(n):
-        piv = next((r for r in range(c, n) if A[r][c] != 0), None)
-        if piv is None:
-            return Fraction(0)
-        if piv != c:
-            A[c], A[piv] = A[piv], A[c]
-            det = -det
-        det *= A[c][c]
-        for r in range(c + 1, n):
-            f = A[r][c] / A[c][c]
-            A[r] = [x - f * y for x, y in zip(A[r], A[c])]
-    return det
-
-
 def gen_algebra(rng, level):
-    n, span, sol_span = {1: (3, 9, 20), 2: (3, 19, 50), 3: (4, 9, 20), 4: (4, 19, 60)}[level]
-    names = ["w", "x", "y", "z"] if n == 4 else ["x", "y", "z"]
+    n, span, sol_span = {1: (5, 9, 20), 2: (5, 19, 50), 3: (6, 9, 20), 4: (6, 19, 40)}[level]
+    names = ["u", "v", "w", "x", "y", "z"][6 - n:]
     while True:
         M = [[rng.choice([v for v in range(-span, span + 1) if v != 0]) for _ in range(n)]
              for _ in range(n)]
@@ -83,7 +93,7 @@ def gen_algebra(rng, level):
     lines = [" ".join(_lin_term(M[i][j], names[j], j == 0) for j in range(n)) + f" = {rhs[i]}"
              for i in range(n)]
     var_list = ", ".join(names)
-    example = ",".join(["3", "-4", "7", "0"][:n])
+    example = ",".join(["3", "-4", "7", "0", "12", "-5"][:n])
     q = ("Solve the system of equations:\n" + "\n".join(lines) +
          f"\nGive the values of {var_list} as integers separated by commas, in the order "
          f"{var_list} (for example: {example}).")
@@ -92,35 +102,29 @@ def gen_algebra(rng, level):
 
 
 # --------------------------------------------------------------- probability
-def _dice_count(n, s):
-    ways = {0: 1}
-    for _ in range(n):
-        nxt = {}
-        for t, w in ways.items():
-            for f in range(1, 7):
-                nxt[t + f] = nxt.get(t + f, 0) + w
-        ways = nxt
-    return ways.get(s, 0)
+DICE_WORDS = {7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten"}
 
 
 def gen_probability(rng, level):
     if level in (1, 2, 4):
-        nd = {1: 4, 2: 5, 4: 6}[level]
-        lo, hi = {4: (8, 20), 5: (10, 25), 6: (14, 28)}[nd]
+        nd = {1: 7, 2: 8, 4: 10}[level]
+        lo, hi = round(nd * 3.5 - nd * 1.6), round(nd * 3.5 + nd * 1.6)
         s = rng.randint(lo, hi)
         p = Fraction(_dice_count(nd, s), 6 ** nd)
-        words = {4: "Four", 5: "Five", 6: "Six"}[nd]
-        q = (f"{words} fair six-sided dice are rolled. What is the probability that the sum of "
-             f"the numbers shown is exactly {s}? {FRAC}")
+        q = (f"{DICE_WORDS[nd]} fair six-sided dice are rolled. What is the probability that "
+             f"the sum of the numbers shown is exactly {s}? {FRAC}")
         return dict(question=q, answer=_frac(p), answer_type="fraction",
                     params=dict(kind="dice", n=nd, s=s))
-    r, b, g = (rng.randint(3, 8) for _ in range(3))
-    k = 5
-    i = rng.randint(1, 3)
-    j = rng.randint(1, min(k - i, b))
+    k = 7
+    while True:
+        r, b, g = (rng.randint(5, 14) for _ in range(3))
+        i = rng.randint(1, 4)
+        j = rng.randint(1, k - i)
+        if i <= r and j <= b and k - i - j <= g:
+            break
     p = Fraction(math.comb(r, i) * math.comb(b, j) * math.comb(g, k - i - j),
                  math.comb(r + b + g, k))
-    q = (f"A bag contains {r} red, {b} blue, and {g} green marbles. Five marbles are drawn at "
+    q = (f"A bag contains {r} red, {b} blue, and {g} green marbles. Seven marbles are drawn at "
          f"random without replacement. What is the probability that exactly {i} of the drawn "
          f"marbles {'is' if i == 1 else 'are'} red and exactly {j} {'is' if j == 1 else 'are'} "
          f"blue? {FRAC}")
@@ -129,80 +133,50 @@ def gen_probability(rng, level):
 
 
 # ------------------------------------------------------------- number theory
-def _phi(n):
-    out = n
-    for p in _factor(n):
-        out = out // p * (p - 1)
-    return out
+def _smooth(rng, lo, hi, min_div):
+    while True:
+        n = 1
+        while n < lo:
+            n *= rng.choice(SMALL_PRIMES)
+        if n < hi and math.prod(e + 1 for e in _factor(n).values()) >= min_div:
+            return n
 
 
 def gen_number_theory(rng, level):
-    if level == 1:
-        while True:
-            n = rng.randint(10_000, 99_999)
-            if math.prod(e + 1 for e in _factor(n).values()) >= 16:
-                break
+    if level in (1, 4):
+        # sigma(n) where n = (smooth part) x (one or two 3-digit primes)
+        if level == 1:
+            ps = [rng.choice(PRIMES_3D)]
+            sm = _smooth(rng, 10 ** 5, 10 ** 7, 16)
+        else:
+            ps = rng.sample(PRIMES_3D, 2)
+            sm = _smooth(rng, 10 ** 5, 10 ** 7, 24)
+        n = sm * math.prod(ps)
         q = (f"What is the sum of all positive divisors of {n} (including 1 and {n} itself)? "
              f"{INT}")
         return dict(question=q, answer=str(_sigma(n)), answer_type="int",
                     params=dict(kind="sigma", n=n))
     if level == 2:
-        while True:
-            n = rng.randint(100_000, 999_999)
-            if len(_factor(n)) >= 3:
-                break
+        ps = rng.sample(PRIMES_3D, 2)
+        sm = _smooth(rng, 10 ** 3, 10 ** 5, 8)
+        n = sm * math.prod(ps)
         q = (f"How many integers k with 1 ≤ k ≤ {n} satisfy gcd(k, {n}) = 1? (That is, "
              f"compute Euler's totient of {n}.) {INT}")
         return dict(question=q, answer=str(_phi(n)), answer_type="int",
                     params=dict(kind="phi", n=n))
-    if level == 3:
-        while True:
-            a, e, m = rng.randint(100, 999), rng.randint(1000, 9999), rng.randint(1000, 9999)
-            if a % m not in (0, 1, m - 1) and math.gcd(a, m) == 1:
-                break
-        q = (f"What is the remainder when {a}^{e} (that is, {a} raised to the power {e}) is "
-             f"divided by {m}? {INT}")
-        return dict(question=q, answer=str(pow(a, e, m)), answer_type="int",
-                    params=dict(kind="powmod", a=a, e=e, m=m))
-    primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
     while True:
-        n = 1
-        while n < 10 ** 8:
-            n *= rng.choice(primes)
-        if n < 10 ** 9 and math.prod(e + 1 for e in _factor(n).values()) >= 48:
+        a, e, m = rng.randint(1000, 9999), rng.randint(100_000, 999_999), rng.randint(10_000, 99_999)
+        if a % m not in (0, 1, m - 1) and math.gcd(a, m) == 1:
             break
-    q = (f"What is the sum of all positive divisors of {n} (including 1 and {n} itself)? {INT}")
-    return dict(question=q, answer=str(_sigma(n)), answer_type="int",
-                params=dict(kind="sigma", n=n))
+    q = (f"What is the remainder when {a}^{e} (that is, {a} raised to the power {e}) is "
+         f"divided by {m}? {INT}")
+    return dict(question=q, answer=str(pow(a, e, m)), answer_type="int",
+                params=dict(kind="powmod", a=a, e=e, m=m))
 
 
 # --------------------------------------------------------------------- logic
-def _count_solutions(people, clues, limit=2):
-    """Backtracking count of line-ups satisfying all clues (stops at `limit`)."""
-    n = len(people)
-    needs = [(c, {c[1]} | ({c[2]} if isinstance(c[2], str) else set())) for c in clues]
-    found, pos = [], {}
-
-    def rec(slot, remaining):
-        if len(found) >= limit:
-            return
-        if slot > n:
-            found.append(dict(pos))
-            return
-        for p in sorted(remaining):
-            pos[p] = slot
-            if all(_clue_holds(c, pos) for c, ps in needs if p in ps and ps <= pos.keys()):
-                remaining.remove(p)
-                rec(slot + 1, remaining)
-                remaining.add(p)
-            del pos[p]
-
-    rec(1, set(people))
-    return found
-
-
 def gen_logic(rng, level):
-    n, full = {1: (6, False), 2: (7, False), 3: (7, True), 4: (8, True)}[level]
+    n, full = {1: (8, False), 2: (9, False), 3: (9, True), 4: (10, True)}[level]
     people = rng.sample(NAMES[:16], n)
     order = people[:]
     rng.shuffle(order)
@@ -230,7 +204,7 @@ def gen_logic(rng, level):
         cand = [p for p in people if full or pos[p] != ask_pos]
         x = rng.choice(cand)
         clues.append(("at", x, pos[x]))
-    for _ in range(2000):
+    for _ in range(4000):
         if len(_count_solutions(people, clues)) == 1:
             break
         c = random_true_clue()
@@ -260,16 +234,19 @@ def gen_logic(rng, level):
 
 
 # ------------------------------------------------------------------- boolean
+BOOL_VARS = ["A", "B", "C", "D", "E", "F", "G", "H"]
+
+
 def gen_boolean(rng, level):
-    nv, n_ops = {1: (4, 7), 2: (5, 9), 3: (6, 11), 4: (6, 15)}[level]
-    vars_ = ["A", "B", "C", "D", "E", "F"][:nv]
+    nv, n_ops = {1: (7, 16), 2: (8, 20), 3: (8, 26), 4: (8, 32)}[level]
+    vars_ = BOOL_VARS[:nv]
     legend = ("NOT, AND, OR and XOR have their usual meanings (XOR is true when exactly one "
               "of its two inputs is true). NOT applies only to the variable or parenthesised "
               "group immediately after it.")
     while True:
         e = _rand_expr(rng, vars_, n_ops)
         text = _expr_text(e)
-        if set(re.findall(r"\b[A-F]\b", text)) != set(vars_):
+        if set(re.findall(r"\b[A-H]\b", text)) != set(vars_):
             continue
         count = sum(1 for bits in itertools.product([False, True], repeat=nv)
                     if _expr_eval(e, dict(zip(vars_, bits))))
@@ -285,13 +262,13 @@ def gen_boolean(rng, level):
 # -------------------------------------------------------------------- string
 def gen_string(rng, level):
     if level == 1:
-        s = _rand_letters(rng, 24)
+        s = _rand_letters(rng, 60)
         q = (f"Reverse the string \"{s}\" (write its characters in the opposite order). Give "
              f"only the resulting string.")
         return dict(question=q, answer=s[::-1], answer_type="str",
                     params=dict(kind="reverse", s=s))
     if level in (2, 4):
-        n, k = (100, 5) if level == 2 else (250, 4)
+        n, k = (300, 5) if level == 2 else (600, 4)
         alphabet = "".join(rng.sample("abcdefghijklmnopqrstuvwxyz", k))
         s = _rand_letters(rng, n, alphabet)
         ch = rng.choice(alphabet)
@@ -299,8 +276,8 @@ def gen_string(rng, level):
              f"{INT}")
         return dict(question=q, answer=str(s.count(ch)), answer_type="int",
                     params=dict(kind="count", s=s, ch=ch))
-    s = _rand_letters(rng, 20)
-    k = rng.randint(3, 11)
+    s = _rand_letters(rng, 48)
+    k = rng.randint(3, 23)
     shifted = "".join(chr((ord(c) - 97 + k) % 26 + 97) for c in s)
     out = "".join(c.upper() if c in VOWELS else c for c in shifted[::-1])
     q = (f"Apply these steps, in order, to the string \"{s}\":\n"
@@ -314,30 +291,9 @@ def gen_string(rng, level):
 
 
 # ------------------------------------------------------------- combinatorics
-def _paths_avoiding(a, b, blocked):
-    dp = [[0] * (b + 1) for _ in range(a + 1)]
-    for i in range(a + 1):
-        for j in range(b + 1):
-            if (i, j) in blocked:
-                continue
-            if i == 0 and j == 0:
-                dp[i][j] = 1
-            else:
-                dp[i][j] = (dp[i - 1][j] if i else 0) + (dp[i][j - 1] if j else 0)
-    return dp[a][b]
-
-
-def _partitions(n):
-    p = [1] + [0] * n
-    for part in range(1, n + 1):
-        for t in range(part, n + 1):
-            p[t] += p[t - part]
-    return p[n]
-
-
 def gen_combinatorics(rng, level):
     if level in (1, 3):
-        lo, hi, nblk = (8, 11, 1) if level == 1 else (9, 12, 2)
+        lo, hi, nblk = (12, 16, 2) if level == 1 else (14, 18, 3)
         a, b = rng.randint(lo, hi), rng.randint(lo, hi)
         while True:
             blocked = {(rng.randint(1, a - 1), rng.randint(1, b - 1)) for _ in range(nblk)}
@@ -347,22 +303,30 @@ def gen_combinatorics(rng, level):
         head = (f"A path on a grid starts at the point (0, 0) and ends at the point ({a}, {b}). "
                 f"Each step moves exactly one unit right (increasing the first coordinate by 1) "
                 f"or one unit up (increasing the second coordinate by 1). ")
-        if nblk == 1:
-            ask = f"How many such paths do not pass through the point ({bl[0][0]}, {bl[0][1]})?"
+        pts = [f"({x}, {y})" for x, y in bl]
+        if nblk == 2:
+            ask = f"How many such paths pass through neither the point {pts[0]} nor the point {pts[1]}?"
         else:
-            ask = (f"How many such paths pass through neither the point ({bl[0][0]}, {bl[0][1]}) "
-                   f"nor the point ({bl[1][0]}, {bl[1][1]})?")
+            ask = (f"How many such paths pass through none of the points {pts[0]}, {pts[1]} and "
+                   f"{pts[2]}?")
         return dict(question=f"{head}{ask} {INT}", answer=str(_paths_avoiding(a, b, blocked)),
                     answer_type="int", params=dict(kind="paths", a=a, b=b, blocked=bl))
     if level == 2:
-        N = rng.randint(100_000, 999_999)
-        x, y, z = rng.sample(range(3, 31), 3)
-        cnt = sum(1 for i in range(1, N + 1) if (i % x == 0 or i % y == 0) and i % z != 0)
-        q = (f"How many integers from 1 to {N} (inclusive) are divisible by {x} or by {y} (or "
-             f"both), but are not divisible by {z}? {INT}")
+        N = rng.randint(1_000_000, 3_000_000)
+        while True:
+            x, y, z, w = rng.sample(range(4, 61), 4)
+            if any(math.gcd(u, v) > 1 for u, v in itertools.combinations((x, y, z), 2)):
+                break
+        cnt = sum(1 for i in range(1, N + 1)
+                  if (i % x == 0 or i % y == 0 or i % z == 0) and i % w != 0)
+        q = (f"How many integers from 1 to {N} (inclusive) are divisible by at least one of "
+             f"{x}, {y} and {z}, but are not divisible by {w}? {INT}")
         return dict(question=q, answer=str(cnt), answer_type="int",
-                    params=dict(kind="incl_excl", N=N, x=x, y=y, z=z))
-    n = rng.randint(35, 75)
+                    params=dict(kind="incl_excl4", N=N, x=x, y=y, z=z, w=w))
+    while True:
+        n = rng.randint(101, 220)
+        if n not in (100, 150, 200):
+            break
     q = (f"In how many ways can {n} be written as a sum of positive integers, where the order "
          f"of the terms does not matter? (For example, 4 can be written in 5 ways: 4, 3+1, "
          f"2+2, 2+1+1, 1+1+1+1.) {INT}")
@@ -374,8 +338,8 @@ def gen_combinatorics(rng, level):
 def gen_sequence(rng, level):
     if level == 1:
         a1, a2 = rng.randint(-9, 9), rng.randint(-9, 9)
-        p, qq = rng.randint(2, 4), rng.choice([-3, -2, -1, 1, 2, 3])
-        target = rng.randint(12, 14)
+        p, qq = rng.randint(2, 5), rng.choice([-4, -3, -2, -1, 1, 2, 3, 4])
+        target = rng.randint(20, 24)
         seq = [a1, a2]
         while len(seq) < target:
             seq.append(p * seq[-1] + qq * seq[-2])
@@ -386,7 +350,7 @@ def gen_sequence(rng, level):
         return dict(question=q, answer=str(seq[-1]), answer_type="int",
                     params=dict(kind="linrec", a1=a1, a2=a2, p=p, q=qq, target=target))
     if level == 2:
-        a1, target = rng.randint(100, 999), rng.randint(25, 35)
+        a1, target = rng.randint(1000, 9999), rng.randint(60, 90)
         v = a1
         for _ in range(target - 1):
             v += sum(int(ch) for ch in str(v))
@@ -395,9 +359,13 @@ def gen_sequence(rng, level):
              f"47 + 4 + 7 = 58). What is a({target})? {INT}")
         return dict(question=q, answer=str(v), answer_type="int",
                     params=dict(kind="digitsum", a1=a1, target=target))
-    steps, mlo, mhi = (15, 97, 997) if level == 3 else (30, 1000, 9999)
-    m = rng.randint(mlo, mhi)
-    a, c, x0 = rng.randint(2, 60), rng.randint(1, 99), rng.randint(1, m - 1)
+    if level == 3:
+        steps, m = 50, rng.randint(1000, 9999)
+        a, c = rng.randint(2, 99), rng.randint(1, 999)
+    else:
+        steps, m = 100, rng.randint(10_000, 99_999)
+        a, c = rng.randint(100, 999), rng.randint(1, 9999)
+    x0 = rng.randint(1, m - 1)
     v = x0
     for _ in range(steps):
         v = (a * v + c) % m
@@ -411,9 +379,9 @@ def gen_sequence(rng, level):
 def gen_instruction_following(rng, level):
     if level == 1:
         while True:
-            ws = rng.sample(WORDS, 12)
+            ws = rng.sample(WORDS, 30)
             pref = sorted({w[:3].upper() for w in ws if w[0] not in VOWELS}, reverse=True)
-            if len(pref) >= 6:
+            if len(pref) >= 14:
                 break
         q = (f"Here is a list of words: {', '.join(ws)}. Follow these instructions exactly:\n"
              f"1. Remove every word that starts with a vowel (a, e, i, o, u).\n"
@@ -425,10 +393,10 @@ def gen_instruction_following(rng, level):
                     params=dict(kind="prefix_pipeline", words=ws))
     if level == 2:
         while True:
-            ws = rng.sample(WORDS, 18)
+            ws = rng.sample(WORDS, 40)
             letter = rng.choice("aeilnorst")
             keep = [w[::-1] for w in ws if letter not in w]
-            if 6 <= len(keep) <= 14:
+            if 14 <= len(keep) <= 30:
                 break
         q = (f"Here is a list of words: {', '.join(ws)}. Follow these instructions exactly:\n"
              f"1. Remove every word that contains the letter \"{letter}\".\n"
@@ -439,9 +407,9 @@ def gen_instruction_following(rng, level):
                     params=dict(kind="reverse_pipeline", words=ws, letter=letter))
     if level == 3:
         while True:
-            ws = rng.sample(WORDS, 24)
+            ws = rng.sample(WORDS, 50)
             keep = [w for w in ws if sum(ch in VOWELS for ch in w) == 2]
-            if 6 <= len(keep) <= 16:
+            if 30 <= len(keep) <= 46:
                 break
         keep.sort(key=lambda w: (-len(w), w))
         out = "".join(w[0] for w in keep) + "-" + str(sum(len(w) for w in keep))
@@ -456,13 +424,13 @@ def gen_instruction_following(rng, level):
         return dict(question=q, answer=out, answer_type="str",
                     params=dict(kind="vowel2_pipeline", words=ws))
     while True:
-        ws = rng.sample(WORDS, 30)
+        ws = rng.sample(WORDS, 60)
         L = rng.choice("aeinort")
         kept = [w for w in ws if L in w and len(w) >= 6]
-        if not 6 <= len(kept) <= 16:
+        if not 12 <= len(kept) <= 40:
             continue
         tr = sorted({(w[-2:] + w[:2]).upper() for w in kept})
-        if len(tr) >= 5:
+        if len(tr) >= 10:
             break
     out = ",".join(f"{t}{i}" for i, t in enumerate(tr, 1))
     q = (f"Here is a list of words: {', '.join(ws)}. Follow these instructions exactly:\n"
@@ -480,14 +448,14 @@ def gen_instruction_following(rng, level):
 
 # --------------------------------------------------------- structured output
 def gen_structured_output(rng, level):
-    n_rec, n_team, bonus = {1: (10, 3, False), 2: (16, 4, False), 3: (24, 4, False),
-                            4: (30, 4, True)}[level]
+    n_rec, n_team, bonus = {1: (32, 4, False), 2: (44, 4, False), 3: (56, 4, False),
+                            4: (70, 4, True)}[level]
     score = lambda r: r["points"] + r["bonus"]  # noqa: E731
     while True:
         names = rng.sample(NAMES, n_rec)
         teams = rng.sample(TEAMS, n_team)
-        recs = [dict(name=nm, team=teams[i % n_team], points=rng.randint(3, 97),
-                     bonus=rng.randint(0, 20) if bonus else 0, active=rng.random() < 0.65)
+        recs = [dict(name=nm, team=teams[i % n_team], points=rng.randint(10, 999),
+                     bonus=rng.randint(0, 99) if bonus else 0, active=rng.random() < 0.65)
                 for i, nm in enumerate(names)]
         rng.shuffle(recs)
         act = [r for r in recs if r["active"]]
@@ -567,39 +535,39 @@ def gen_structured_output(rng, level):
 
 
 # ------------------------------------------------------------ code reasoning
-def _code_v2(rng, level):
+def _code_v3(rng, level):
     if level == 1:
         if rng.random() < 0.5:
-            a, b, c, d = rng.randint(1, 4), rng.randint(1, 5), rng.randint(2, 3), rng.randint(0, 4)
-            N = rng.randint(40, 120)
+            a, b, c, d = rng.randint(1, 9), rng.randint(1, 9), rng.randint(2, 4), rng.randint(0, 9)
+            N = rng.randint(1000, 9999)
             return (f"def f(n):\n    if n <= 1:\n        return n + {a}\n    if n % 2 == 0:\n"
                     f"        return f(n // 2) + {b}\n    return f(n - 1) * {c} - {d}\n\n"
                     f"print(f({N}))")
-        n0, m = rng.randint(100, 999), rng.randint(3, 9)
-        return (f"n = {n0}\nsteps = 0\nseen = []\nwhile n != 1 and steps < 20:\n"
+        n0, m = rng.randint(1000, 99_999), rng.randint(3, 9)
+        return (f"n = {n0}\nsteps = 0\nseen = []\nwhile n != 1 and steps < 45:\n"
                 f"    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n"
                 f"    steps += 1\n    if n % {m} == 0:\n        seen.append(n)\n"
                 f"print(steps, n, seen)")
     if level == 2:
-        A, B, K = rng.randint(8, 14), rng.randint(10, 16), rng.randint(3, 7)
+        A, B, K = rng.randint(20, 30), rng.randint(25, 40), rng.randint(5, 11)
         R = rng.randint(0, K - 1)
         return (f"acc = 0\nfor i in range(1, {A}):\n    for j in range(i, {B}):\n"
                 f"        if (i * j) % {K} == {R}:\n            acc += i - j\n"
                 f"        elif (i + j) % {K} == 0:\n            acc += 2\nprint(acc)")
     if level == 3:
-        xs = [rng.randint(1, 30) for _ in range(rng.randint(6, 8))]
-        S, P, Q, M = rng.randint(10, 16), rng.randint(2, 5), rng.randint(2, 5), rng.randint(31, 97)
+        xs = [rng.randint(1, 99) for _ in range(rng.randint(10, 14))]
+        S, P, Q, M = rng.randint(30, 60), rng.randint(2, 7), rng.randint(2, 9), rng.randint(101, 499)
         return (f"xs = {xs}\nfor step in range({S}):\n    i = (step * {P}) % len(xs)\n"
                 f"    xs[i] = (xs[i] * {Q} + xs[(i + 1) % len(xs)]) % {M}\nprint(xs)")
-    A, Bc, C, M = rng.randint(2, 9), rng.randint(1, 9), rng.randint(2, 9), rng.randint(50, 200)
-    N, K0 = rng.randint(25, 40), rng.randint(1, 49)
+    A, Bc, C, M = rng.randint(2, 19), rng.randint(1, 99), rng.randint(2, 19), rng.randint(200, 999)
+    N, K0 = rng.randint(80, 160), rng.randint(1, 199)
     return (f"def g(n, k):\n    if n == 0:\n        return k\n    if n % 3 == 0:\n"
             f"        return g(n - 1, (k * {A} + {Bc}) % {M})\n"
             f"    return g(n - 1, (k + n * {C}) % {M})\n\nprint(g({N}, {K0}))")
 
 
 def gen_code_reasoning(rng, level):
-    code = _code_v2(rng, level)
+    code = _code_v3(rng, level)
     out = run_code(code)
     assert "\n" not in out and "'" not in out and '"' not in out
     q = (f"What does the following Python 3 program print? Give the exact printed output only."
@@ -621,8 +589,13 @@ def generate_dataset(split, seed, per_cell, exclude=None, version=GENERATOR_VERS
     if version == 1:
         from mnm import benchmarks_v1
         gens = benchmarks_v1.GENERATORS
-    else:
+    elif version == 2:
+        from mnm import benchmarks_v2
+        gens = benchmarks_v2.GENERATORS
+    elif version == 3:
         gens = GENERATORS
+    else:
+        raise ValueError(f"unknown generator version {version}")
     items = []
     for cat in CATEGORIES:
         for level in LEVELS:

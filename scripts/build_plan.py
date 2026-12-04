@@ -2,7 +2,7 @@
 """Build a randomised invocation plan and the Workflow scripts that execute it.
 
     python scripts/build_plan.py pilot
-    python scripts/build_plan.py main
+    python scripts/build_plan.py m1     # main experiment stage M1 (likewise m2, m3, m4)
 
 Writes results/plans/<plan>.jsonl (one job per subject invocation, including the
 exact prompt) and workflows/<plan>/<plan>__<model>__cNN.js (Claude Code Workflow
@@ -23,7 +23,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from mnm.conditions import ANSWER_SCHEMA, CONDITIONS, EFFORT, HEADER, build_prompt  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-ALL = list(CONDITIONS)
 
 PLANS = {
     # plan: {model: (dataset, question filter, conditions, questions per chunk)}
@@ -34,14 +33,15 @@ PLANS = {
         "opus": [("pilot", lambda q: q["id"].endswith("-01"), ["P0"])],
     },
     "pilot2": {m: [("pilot2", lambda q: True, ["P0"])] for m in ("haiku", "sonnet", "opus")},
-    "main": {
-        "haiku": [("main", lambda q: True, ALL)],
-        "sonnet": [("main", lambda q: True, ["P0", "P1", "P10", "P8", "P9"])],
-        "opus": [("main", lambda q: True, ["P0", "P1", "P10", "P8", "P9"])],
-    },
+    # Main experiment, staged by priority (protocol amendment A1). Each stage is its own plan.
+    "m1": {m: [("main", lambda q: True, ["P0", "P1", "P10"])] for m in ("haiku", "sonnet", "opus")},
+    "m2": {m: [("main", lambda q: True, ["P8", "P9", "P0r"])] for m in ("haiku", "sonnet", "opus")},
+    "m3": {"haiku": [("main", lambda q: True, ["P2", "P3", "P4", "P5", "P6", "P7", "P11"])]},
+    "m4": {m: [("main", lambda q: True, ["P2", "P3", "P4", "P5", "P6", "P7", "P11"])]
+           for m in ("sonnet", "opus")},
 }
-CHUNK_QUESTIONS = {"pilot": 200, "pilot2": 200, "main": {"haiku": 30, "sonnet": 60, "opus": 60}}
-SEEDS = {"pilot": 7001, "pilot2": 7003, "main": 7002}
+CHUNK_QUESTIONS = {"pilot": 200, "pilot2": 200, "m1": 40, "m2": 40, "m3": 20, "m4": 20}
+SEEDS = {"pilot": 7001, "pilot2": 7003, "m1": 7101, "m2": 7102, "m3": 7103, "m4": 7104}
 
 
 def job_id(plan, model, qid, cond):

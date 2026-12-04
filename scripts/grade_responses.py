@@ -32,8 +32,10 @@ FIELDS = ["job_id", "plan", "seq", "chunk", "question_id", "category", "level",
 def main():
     plan = sys.argv[1]
     key = {}
-    for split in ("pilot", "main"):
-        for l in (ROOT / "datasets" / f"{split}.jsonl").open():
+    for path in sorted((ROOT / "datasets").glob("*.jsonl")):
+        if path.stem.endswith("_unused"):
+            continue
+        for l in path.open():
             it = json.loads(l)
             key[it["id"]] = it
     rows = []
@@ -75,7 +77,7 @@ def main():
     out = ROOT / "results" / "processed" / f"graded_{plan}.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     done = [r for r in rows if r["completed"]]

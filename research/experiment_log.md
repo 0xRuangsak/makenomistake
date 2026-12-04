@@ -55,3 +55,14 @@ in the paper). Pilot-2 data are used only for this decision and for cost estimat
 **Cost safeguard:** every subagent request snapshot carries an `isUsingOverage` flag. Collection
 is halted immediately if any invocation reports `true` (would imply paid extra usage). All 294
 requests so far: `false`.
+
+## 2026-12-04 — Pilot 2 result and the v3 decision
+
+* **Pilot 2 ran 11:24:58–11:27:36Z** in three concurrent workflows (`wf_98f62ad7-780` Haiku, `wf_b15191df-2c9` Sonnet, `wf_6e62d03d-6ff` Opus): 144/144 invocations completed with 0 failures, 0 non-submission tool calls, 0 parse failures and 144/144 prompts delivered byte-exact. The served model IDs were `claude-haiku-5-5`, `claude-sonnet-5-5` and `claude-opus-5-5`, and every effort was recorded as `medium`.
+* **P0 accuracy: 48/48 for every model (100%).** We checked by hand whether this was real. No response called a tool, and every response is a single API response with the answer submitted through the structured-output tool. No answer string appears in its question, apart from expected coincidences: names in logic puzzles and small integers in Boolean items. Example: on the 14×14-digit multiplication, Opus used 1,372 thinking tokens and returned the exact 27-digit product.
+* **Decision under the pre-committed rule (11:26Z):** 100% > 90%, so **v2 is rejected**, and v3 is built and used **without a further pilot**.
+* One deviation from the 11:26 note ("Pilot-2 data are used only for this decision and for cost estimation"): to choose how far to scale v3, we also looked at mean pilot-2 *P0 thinking tokens* by category and level. This is disclosed in protocol amendment A1. It contains no information about any condition effect.
+* The v3 generators, the verifier extensions (closed-form dice counts, falling-factorial hypergeometric, factorisation-based φ, backtracking logic solver, 8-variable Boolean parser, four-divisor inclusion–exclusion) and the regenerated main set (sha256 `fb1cf012…`) were completed by 11:37Z. Two further checks followed: `verify_benchmarks.py` reported ALL CHECKS PASSED, and 239/240 single-parameter mutations of main items were detected. The one miss is a genuine symmetry: for 7 dice, P(sum = 24) = P(sum = 25).
+* All five dataset files regenerate byte for byte, and the test suite passes (16 tests).
+* Overage flag: `false` on all 384 pilot invocations so far (240 in pilot 1, 144 in pilot 2).
+* Protocol amendment A1 (benchmark v3, staged allocation M1–M4 with the P0r replicate baseline, and the resulting analysis changes) was written at about 11:40Z and is committed together with this entry, **before any main-experiment invocation**.
