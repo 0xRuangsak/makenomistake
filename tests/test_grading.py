@@ -46,3 +46,12 @@ def test_json():
 
 def test_non_string_answer():
     assert not g(None, "1", "int")
+
+
+def test_namelist_and_pyout():
+    assert g("Omar, Jun, Chen", "Omar,Jun,Chen", "namelist")
+    assert g("1. Omar 2. Jun 3. Chen", "Omar,Jun,Chen", "namelist")  # numbering ignored, order kept
+    assert not g("Jun,Omar,Chen", "Omar,Jun,Chen", "namelist")
+    assert g("[1,2, 3]", "[1, 2, 3]", "pyout")
+    assert g("12 2 [160, 80]", "12 2 [160, 80]", "pyout")
+    assert not g("122 [160, 80]", "12 2 [160, 80]", "pyout")

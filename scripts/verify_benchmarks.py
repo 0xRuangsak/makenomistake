@@ -45,7 +45,7 @@ def solve_linear_system(M, rhs):
 
 
 def bool_parse(text):
-    toks = re.findall(r"\(|\)|NOT|AND|OR|XOR|[A-D]", text)
+    toks = re.findall(r"\(|\)|NOT|AND|OR|XOR|\b[A-F]\b", text)
     pos = 0
 
     def atom():
@@ -95,7 +95,8 @@ CLUE_PATTERNS = [
 def logic_answer_from_text(q):
     n = int(re.match(r"(\d+) people", q).group(1))
     people = [s.strip() for s in re.search(r"\(([^)]*)\)", q).group(1).split(",")]
-    ask = int(re.search(r"Who is in position (\d+)\?", q).group(1))
+    m_ask = re.search(r"Who is in position (\d+)\?", q)
+    ask = int(m_ask.group(1)) if m_ask else None
     checks = []
     for line in re.findall(r"^- (.*)$", q, flags=re.M):
         m_end = re.fullmatch(r"(\w+) is at one of the two ends of the line\.", line)
@@ -115,7 +116,7 @@ def logic_answer_from_text(q):
         if all(c(p) for c in checks):
             sols.append(perm)
     assert len(sols) == 1, f"{len(sols)} solutions"
-    return sols[0][ask - 1]
+    return sols[0][ask - 1] if ask else ",".join(sols[0])
 
 
 def run_python_subprocess(code):
@@ -160,6 +161,15 @@ def expected(item):
             draws = list(itertools.combinations(range(len(marbles)), pr["k"]))
             hit = sum(1 for d in draws if sum(marbles[i] == "R" for i in d) == pr["j"])
             return frac_str(Fraction(hit, len(draws)))
+        if k == "dice":
+            outs = list(itertools.product(range(1, 7), repeat=pr["n"]))
+            return frac_str(Fraction(sum(1 for o in outs if sum(o) == pr["s"]), len(outs)))
+        if k == "hyper3":
+            marbles = ["R"] * pr["r"] + ["B"] * pr["b"] + ["G"] * pr["g"]
+            draws = list(itertools.combinations(range(len(marbles)), pr["k"]))
+            hit = sum(1 for d in draws if sum(marbles[x] == "R" for x in d) == pr["i"]
+                      and sum(marbles[x] == "B" for x in d) == pr["j"])
+            return frac_str(Fraction(hit, len(draws)))
         if k == "dice4":
             outs = list(itertools.product(range(1, 7), repeat=4))
             return frac_str(Fraction(sum(1 for o in outs if sum(o) == pr["s"]), len(outs)))
@@ -180,17 +190,24 @@ def expected(item):
                 r = (r * pr["a"]) % pr["m"]
             return str(r)
         if k == "sigma":
+            n, tot, d = pr["n"], 0, 1
+            while d * d <= n:
+                if n % d == 0:
+                    tot += d + (n // d if d * d != n else 0)
+                d += 1
+            return str(tot)
+        if k == "phi":
             n = pr["n"]
-            return str(sum(d for d in range(1, n + 1) if n % d == 0))
+            return str(sum(1 for x in range(1, n + 1) if math.gcd(x, n) == 1))
     if c == "logic":
         return logic_answer_from_text(q)
     if c == "boolean":
         expr_text = q.split("\n")[1]
         fn = bool_parse(expr_text)
-        if lvl <= 2:
+        if q.startswith("Let "):
             env = {k2: v == "True" for k2, v in re.findall(r"([A-D]) = (True|False)", q)}
             return str(fn(env))
-        vars_ = sorted(set(re.findall(r"\b[A-D]\b", expr_text)))
+        vars_ = sorted(set(re.findall(r"\b[A-F]\b", expr_text)))
         return str(sum(1 for bits in itertools.product([False, True], repeat=len(vars_))
                        if fn(dict(zip(vars_, bits)))))
     if c == "string":
@@ -212,6 +229,39 @@ def expected(item):
             return str(sum(1 for _ in itertools.combinations(range(pr["n"]), pr["k"])))
         if k == "multiset":
             return str(len(set(itertools.permutations(pr["word"]))))
+        if k == "paths" and "blocked" in pr:
+            # inclusion-exclusion over blocked points (independent of the generator's DP)
+            a, b = pr["a"], pr["b"]
+            P = [tuple(x) for x in pr["blocked"]]
+            npath = lambda p0, p1: (math.comb(p1[0] - p0[0] + p1[1] - p0[1], p1[0] - p0[0])  # noqa: E731
+                                    if p1[0] >= p0[0] and p1[1] >= p0[1] else 0)
+            total = npath((0, 0), (a, b))
+            for sub_size in range(1, len(P) + 1):
+                for sub in itertools.combinations(P, sub_size):
+                    chain = sorted(sub)
+                    ways = npath((0, 0), chain[0])
+                    for u, v in zip(chain, chain[1:]):
+                        ways *= npath(u, v)
+                    ways *= npath(chain[-1], (a, b))
+                    total += (-1) ** sub_size * ways
+            return str(total)
+        if k == "partitions":
+            # Euler's pentagonal-number recurrence (different algorithm from the generator)
+            n = pr["n"]
+            p = [1] + [0] * n
+            for m in range(1, n + 1):
+                acc, kk = 0, 1
+                while True:
+                    g1, g2 = kk * (3 * kk - 1) // 2, kk * (3 * kk + 1) // 2
+                    if g1 > m:
+                        break
+                    sign = 1 if kk % 2 else -1
+                    acc += sign * p[m - g1]
+                    if g2 <= m:
+                        acc += sign * p[m - g2]
+                    kk += 1
+                p[m] = acc
+            return str(p[n])
         if k == "paths":
             a, b, bp, bq = pr["a"], pr["b"], pr["p"], pr["q"]
             dp = [[0] * (b + 1) for _ in range(a + 1)]
@@ -249,6 +299,11 @@ def expected(item):
             for n in range(3, pr["target"] + 1):
                 vals[n] = pr["p"] * vals[n - 1] + pr["q"] * vals[n - 2]
             return str(vals[pr["target"]])
+        if k == "lcg":
+            v = pr["x0"]
+            for _ in range(pr["steps"]):
+                v = (pr["a"] * v + pr["c"]) - pr["m"] * ((pr["a"] * v + pr["c"]) // pr["m"])
+            return str(v)
         if k == "digitsum":
             v = pr["a1"]
             for _ in range(pr["target"] - 1):
@@ -263,6 +318,17 @@ def expected(item):
         if k == "filter_len_number":
             keep = sorted(sorted(w for w in ws if pr["letter"] in w), key=len)  # stable sort
             return ";".join(f"{i + 1}:{w}" for i, w in enumerate(keep))
+        if k == "reverse_pipeline":
+            back = ["".join(reversed(w)) for w in ws if pr["letter"] not in w]
+            return "/".join(sorted(back))
+        if k == "vowel2_pipeline":
+            keep = [w for w in ws if len([ch for ch in w if ch in "aeiou"]) == 2]
+            keep = sorted(sorted(keep), key=len, reverse=True)  # stable: ties stay alphabetical
+            return "".join(w[0] for w in keep) + "-" + str(sum(map(len, keep)))
+        if k == "edge_pipeline":
+            strs = sorted(set(w[-2:].upper() + w[:2].upper() for w in ws
+                              if pr["letter"] in w and len(w) > 5))
+            return ",".join(t + str(i + 1) for i, t in enumerate(strs))
         if k == "prefix_pipeline":
             pref = []
             for w in ws:
@@ -272,6 +338,8 @@ def expected(item):
                 if p3 not in pref:
                     pref.append(p3)
             return "+".join(sorted(pref, reverse=True))
+    if c == "structured_output" and item.get("generator_version", 1) == 2:
+        return structured_v2(pr)
     if c == "structured_output":
         recs, teams = pr["records"], pr["teams"]
         lv = pr["level"]
@@ -307,10 +375,38 @@ def expected(item):
     raise AssertionError(f"no verifier for {c}")
 
 
+def structured_v2(pr):
+    recs, teams, lv = pr["records"], pr["teams"], pr["level"]
+    act = [r for r in recs if r["active"]]
+    sc = {r["name"]: r["points"] + r.get("bonus", 0) for r in recs}
+
+    def top(rs):
+        if not rs:
+            return None
+        best = sorted(rs, key=lambda r: -sc[r["name"]])
+        assert len(best) == 1 or sc[best[0]["name"]] > sc[best[1]["name"]]
+        return best[0]["name"]
+
+    per = {t: [r for r in act if r["team"] == t] for t in teams}
+    if lv == 1:
+        out = {"teams": {t: {"total": sum(r["points"] for r in m), "members": sorted(r["name"] for r in m)}
+                         for t, m in per.items()}, "overall_top": top(act)}
+    elif lv in (2, 3):
+        out = {t: {"total": sum(r["points"] for r in m), "count": len(m), "top": top(m),
+                   "members": sorted(r["name"] for r in m)} for t, m in per.items()}
+        if lv == 3:
+            out = {"teams": out, "inactive": sorted(r["name"] for r in recs if not r["active"])}
+    else:
+        out = {"teams": {t: {"score": sum(sc[r["name"]] for r in m), "top": top(m),
+                             "members": sorted(r["name"] for r in m)} for t, m in per.items()},
+               "overall_top": top(act), "inactive_count": len(recs) - len(act)}
+    return json.dumps(out, sort_keys=True)
+
+
 def main():
     failures = 0
     all_ids, all_q = set(), set()
-    for split in ("pilot", "main"):
+    for split in ("pilot", "pilot2", "main"):
         items = [json.loads(l) for l in (ROOT / "datasets" / f"{split}.jsonl").open()]
         cells = {}
         for it in items:

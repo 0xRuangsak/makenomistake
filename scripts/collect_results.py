@@ -102,7 +102,8 @@ def parse_agent(run_dir, agent_id):
         st = json.load(open(pp)).get("state", {})
         prefix = dict(system_hash=st.get("systemHash"), tools_hash=st.get("toolsHash"),
                       n_tools=len(st.get("toolNames") or []), thinking_mode=st.get("thinkingMode"),
-                      effort_value=st.get("effortValue"))
+                      effort_value=st.get("effortValue"),
+                      is_using_overage=st.get("isUsingOverage"))
     meta = {}
     mp = os.path.join(run_dir, f"agent-{agent_id}.meta.json")
     if os.path.exists(mp):
@@ -171,6 +172,7 @@ def main():
                 subagent_type=use.get("subagent_type"), system_hash=use.get("system_hash"),
                 tools_hash=use.get("tools_hash"), n_tools=use.get("n_tools"),
                 thinking_mode=use.get("thinking_mode"),
+                is_using_overage=use.get("is_using_overage"),
                 error_status=None if good else "no_result",
                 n_attempts=len(atts),
                 attempts=[dict(run_id=a["run_id"], agent_id=a["agent_id"],

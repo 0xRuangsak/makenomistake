@@ -18,9 +18,10 @@ from mnm.benchmarks import generate_dataset  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SPLITS = {
-    # split: (seed, questions per (category, level) cell)
-    "pilot": (11_2026, 2),
-    "main": (20_261_204, 5),
+    # split: (seed, questions per (category, level) cell, generator version)
+    "pilot": (11_2026, 2, 1),        # v1 pilot (frozen; revealed the ceiling effect)
+    "pilot2": (22_2026, 1, 2),       # v2 calibration pilot (amendment A1)
+    "main": (20_261_204, 5, 2),      # v2 main set (amendment A1)
 }
 
 
@@ -28,8 +29,8 @@ def main():
     out_dir = ROOT / "datasets"
     out_dir.mkdir(exist_ok=True)
     texts = {}
-    for split, (seed, per_cell) in SPLITS.items():
-        items = generate_dataset(split, seed, per_cell, exclude=set(texts))
+    for split, (seed, per_cell, version) in SPLITS.items():
+        items = generate_dataset(split, seed, per_cell, exclude=set(texts), version=version)
         for it in items:
             if it["question"] in texts:
                 raise SystemExit(f"duplicate question across splits: {it['id']} / {texts[it['question']]}")

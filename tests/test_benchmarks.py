@@ -11,17 +11,18 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 def test_deterministic():
     a = generate_dataset("main", 20_261_204, 1)
     b = generate_dataset("main", 20_261_204, 1)
+    assert a[0]["generator_version"] == 2
     assert a == b
     assert len(a) == len(CATEGORIES) * len(LEVELS)
 
 
 def test_committed_datasets_match_generator():
-    for split, (seed, per_cell) in {"pilot": (11_2026, 2), "main": (20_261_204, 5)}.items():
+    import generate_benchmarks as gb
+    exclude = set()
+    for split, (seed, per_cell, version) in gb.SPLITS.items():
         on_disk = [json.loads(l) for l in (ROOT / "datasets" / f"{split}.jsonl").open()]
-        exclude = set()
-        if split == "main":
-            exclude = {json.loads(l)["question"] for l in (ROOT / "datasets" / "pilot.jsonl").open()}
-        regen = generate_dataset(split, seed, per_cell, exclude=exclude)
+        regen = generate_dataset(split, seed, per_cell, exclude=exclude, version=version)
+        exclude |= {r["question"] for r in regen}
         assert [json.loads(json.dumps(r, sort_keys=True)) for r in regen] == on_disk
 
 

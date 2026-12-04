@@ -7,6 +7,12 @@ Unparseable answers are graded incorrect (a formatting failure is a mistake).
 Normalisation shared by all types: strip surrounding whitespace; strip one
 layer of matching surrounding quotes/backticks; strip a single trailing period
 for non-string types.
+
+Type-specific rules: int (separators/trailing period tolerated), intlist (all
+integers in order), fraction (value equality), bool, name (case-insensitive),
+namelist (alphabetic tokens in order, case-insensitive), str (exact,
+case-sensitive), json (object equality), pyout (printed Python output compared
+token-wise: numbers, words and punctuation in order, whitespace ignored).
 """
 
 from __future__ import annotations
@@ -80,7 +86,25 @@ def _parse_json(s: str):
         return None
 
 
+def _parse_namelist(s: str):
+    names = re.findall(r"[A-Za-z]+", _strip_wrapping(s))
+    return [n.lower() for n in names] if names else None
+
+
+def _pyout_tokens(s: str):
+    """Tokenise printed Python output so that '[1, 2]' == '[1,2]' but '12 2' != '122'."""
+    return re.findall(r"-?\d+|[A-Za-z_]+|[^\s\w]", s)
+
+
+def _parse_pyout(s: str):
+    t = _strip_wrapping(s)
+    toks = _pyout_tokens(t)
+    return toks if toks else None
+
+
 PARSERS = {
+    "namelist": _parse_namelist,
+    "pyout": _parse_pyout,
     "int": _parse_int,
     "intlist": _parse_intlist,
     "fraction": _parse_fraction,
@@ -98,6 +122,10 @@ def gold_value(answer: str, answer_type: str):
         return answer.lower()
     if answer_type == "intlist":
         return [int(x) for x in answer.split(",")]
+    if answer_type == "namelist":
+        return [x.lower() for x in answer.split(",")]
+    if answer_type == "pyout":
+        return _pyout_tokens(answer)
     if answer_type == "fraction":
         return Fraction(answer)
     if answer_type == "bool":

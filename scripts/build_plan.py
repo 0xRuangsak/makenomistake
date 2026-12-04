@@ -33,14 +33,15 @@ PLANS = {
         "sonnet": [("pilot", lambda q: q["id"].endswith("-01"), ["P0"])],
         "opus": [("pilot", lambda q: q["id"].endswith("-01"), ["P0"])],
     },
+    "pilot2": {m: [("pilot2", lambda q: True, ["P0"])] for m in ("haiku", "sonnet", "opus")},
     "main": {
         "haiku": [("main", lambda q: True, ALL)],
         "sonnet": [("main", lambda q: True, ["P0", "P1", "P10", "P8", "P9"])],
         "opus": [("main", lambda q: True, ["P0", "P1", "P10", "P8", "P9"])],
     },
 }
-CHUNK_QUESTIONS = {"pilot": 200, "main": {"haiku": 30, "sonnet": 60, "opus": 60}}
-SEEDS = {"pilot": 7001, "main": 7002}
+CHUNK_QUESTIONS = {"pilot": 200, "pilot2": 200, "main": {"haiku": 30, "sonnet": 60, "opus": 60}}
+SEEDS = {"pilot": 7001, "pilot2": 7003, "main": 7002}
 
 
 def job_id(plan, model, qid, cond):
