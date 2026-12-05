@@ -90,3 +90,35 @@ def test_main_end_to_end_on_simulated_data(tmp_path, monkeypatch):
     assert set(A["secondary"]) == {"H2", "H3a", "H3b", "H4"}
     assert A["aa_check"]["n_pairs"] == 72
     assert "P6_vs_P0" in A["exploratory"] and "haiku" in A["dose_response"]
+
+
+def test_vectorised_bootstrap_matches_point_estimates(monkeypatch):
+    """With every question drawn exactly once, the bootstrap statistic equals the estimate."""
+    df = simulate(effect=0.1, n_q=50, seed=7)
+    pf = ar.paired_frame(df, "P1", "P0", ["haiku", "sonnet", "opus"])
+    monkeypatch.setattr(ar, "B", 3)
+    monkeypatch.setattr(ar, "boot_weights", lambda n, rng: np.ones((3, n), dtype=int))
+    rng = np.random.default_rng(0)
+    d = ar.cluster_bootstrap(pf, ["haiku", "sonnet", "opus"], "delta", rng)
+    assert np.allclose(d, ar.pooled_delta(pf, ["haiku", "sonnet", "opus"]))
+    r = ar.cluster_bootstrap(pf, ["haiku", "sonnet", "opus"], "rer", rng)
+    ea = 1 - np.mean([pf[pf.model == m].ya.mean() for m in ["haiku", "sonnet", "opus"]])
+    eb = 1 - np.mean([pf[pf.model == m].yb.mean() for m in ["haiku", "sonnet", "opus"]])
+    assert np.allclose(r, (eb - ea) / eb)
+
+
+def test_vectorised_bootstrap_se_matches_naive_resampling(monkeypatch):
+    """The vectorised cluster bootstrap has the same spread as naive question resampling."""
+    df = simulate(effect=0.05, n_q=80, seed=11)
+    ms = ["haiku", "sonnet", "opus"]
+    pf = ar.paired_frame(df, "P1", "P0", ms)
+    monkeypatch.setattr(ar, "B", 4000)
+    se_fast = np.std(ar.cluster_bootstrap(pf, ms, "delta", np.random.default_rng(1)), ddof=1)
+    rng = np.random.default_rng(2)
+    qids = pf.question_id.unique()
+    naive = []
+    for _ in range(1500):
+        draw = rng.choice(qids, size=len(qids), replace=True)
+        sub = pd.concat([pf[pf.question_id == q] for q in draw])
+        naive.append(ar.pooled_delta(sub, ms))
+    assert abs(se_fast / np.std(naive, ddof=1) - 1) < 0.12

@@ -101,16 +101,47 @@ def pooled_delta(pf, models):
     return 100 * float(np.mean(per)) if per else float("nan")
 
 
-def cluster_bootstrap(pf, models, stat_fn, rng):
-    """Resample questions with replacement; recompute stat on the resampled pairs."""
+def boot_weights(n_q, rng):
+    """B x n_q matrix of resampling counts: drawing n_q questions with replacement is a
+    multinomial(n_q, uniform) draw of how often each question is picked."""
+    return rng.multinomial(n_q, np.full(n_q, 1.0 / n_q), size=B)
+
+
+def cluster_bootstrap(pf, models, stat, rng, col=None):
+    """Cluster (question-level) bootstrap. Questions are resampled with replacement and the
+    statistic is recomputed from per-question sufficient statistics (vectorised).
+    stat: "delta" (pooled_delta, pp), "rer" (relative error reduction) or "meandiff"
+    (mean of col_a - col_b over all pairs)."""
     qids = pf.question_id.unique()
-    idx = {q: np.flatnonzero(pf.question_id.values == q) for q in qids}
-    vals = np.empty(B)
-    for i in range(B):
-        draw = rng.choice(qids, size=len(qids), replace=True)
-        rows = np.concatenate([idx[q] for q in draw])
-        vals[i] = stat_fn(pf.iloc[rows], models)
-    return vals
+    qpos = {q: i for i, q in enumerate(qids)}
+    qi = pf.question_id.map(qpos).values
+    W = boot_weights(len(qids), rng).astype(float)
+    if stat == "meandiff":
+        d = (pf[f"{col}_a"] - pf[f"{col}_b"]).values.astype(float)
+        sd = np.bincount(qi, weights=d, minlength=len(qids))
+        n = np.bincount(qi, minlength=len(qids)).astype(float)
+        return (W @ sd) / (W @ n)
+    acc_a, acc_b = [], []
+    for m in models:
+        mask = (pf.model == m).values
+        if not mask.any():
+            continue
+        n = np.bincount(qi[mask], minlength=len(qids)).astype(float)
+        sa = np.bincount(qi[mask], weights=pf.ya.values[mask].astype(float), minlength=len(qids))
+        sb = np.bincount(qi[mask], weights=pf.yb.values[mask].astype(float), minlength=len(qids))
+        with np.errstate(invalid="ignore", divide="ignore"):
+            wn = W @ n
+            acc_a.append((W @ sa) / wn)
+            acc_b.append((W @ sb) / wn)
+    acc_a, acc_b = np.vstack(acc_a), np.vstack(acc_b)
+    if stat == "delta":
+        return 100 * np.nanmean(acc_a - acc_b, axis=0)
+    if stat == "rer":
+        ea = 1 - np.nanmean(acc_a, axis=0)
+        eb = 1 - np.nanmean(acc_b, axis=0)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return np.where(eb > 0, (eb - ea) / eb, np.nan)
+    raise ValueError(stat)
 
 
 def add_collection_window(df, gap_minutes=30):
@@ -156,16 +187,11 @@ def contrast(df, a, b, models, label, rng, **kw):
     acc_a = float(np.mean([v["acc_treatment"] for v in per_model.values()]))
     acc_b = float(np.mean([v["acc_reference"] for v in per_model.values()]))
     delta = pooled_delta(pf, models)
-    boots = cluster_bootstrap(pf, models, pooled_delta, rng)
+    boots = cluster_bootstrap(pf, models, "delta", rng)
     err_a, err_b = 100 - acc_a, 100 - acc_b
 
-    def rer_fn(sub, ms):
-        ea = 100 - 100 * np.mean([sub[sub.model == m].ya.mean() for m in ms if (sub.model == m).any()])
-        eb = 100 - 100 * np.mean([sub[sub.model == m].yb.mean() for m in ms if (sub.model == m).any()])
-        return (eb - ea) / eb if eb > 0 else np.nan
-
     rer = (err_b - err_a) / err_b if err_b > 0 else float("nan")
-    rer_boot = cluster_bootstrap(pf, models, rer_fn, rng)
+    rer_boot = cluster_bootstrap(pf, models, "rer", rng)
     disc_rate = (n10 + n01) / len(pf)
     se_boot = float(np.std(boots, ddof=1))
     p = mcnemar_exact(n10, n01)
@@ -251,8 +277,7 @@ def boot_ci_of_mean_diff(pf, col, rng):
     sub = pf.dropna(subset=[f"{col}_a", f"{col}_b"])
     if len(sub) < 5:
         return [float("nan"), float("nan")]
-    fn = lambda s, ms: float((s[f"{col}_a"] - s[f"{col}_b"]).mean())  # noqa: E731
-    v = cluster_bootstrap(sub, [], fn, rng)
+    v = cluster_bootstrap(sub, [], "meandiff", rng, col=col)
     return [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]
 
 
@@ -303,7 +328,7 @@ def main():
     h1, pf1 = contrast(df, "P1", "P0", models, "H1: P1 vs P0", rng)
     for m in list(h1["per_model"]):
         sub = pf1[pf1.model == m]
-        v = cluster_bootstrap(sub, [m], pooled_delta, rng)
+        v = cluster_bootstrap(sub, [m], "delta", rng)
         h1["per_model"][m]["se_boot_pp"] = float(np.std(v, ddof=1))
         h1["per_model"][m]["ci95_pp"] = [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]
         h1["per_model"][m]["ci90_pp"] = [float(np.percentile(v, 5)), float(np.percentile(v, 95))]
@@ -404,14 +429,14 @@ def main():
         x = np.array([0, 1, 3], dtype=float)
         xc = x - x.mean()
 
-        def slope(sub):
-            ys = sub[["P0", "P1", "P6"]].values.astype(float)
-            return float((ys @ xc).mean() / (xc @ xc)) * 100
+        ys = w[["P0", "P1", "P6"]].values.astype(float)
+        per_q = 100 * (ys @ xc) / (xc @ xc)  # per-question least-squares slope
+        Wd = boot_weights(len(per_q), rng).astype(float)
+        vals = (Wd @ per_q) / len(per_q)
 
-        qids = w.index.values
-        vals = np.empty(B)
-        for i in range(B):
-            vals[i] = slope(w.loc[rng.choice(qids, size=len(qids), replace=True)])
+        def slope(sub):
+            return float(100 * (sub[["P0", "P1", "P6"]].values.astype(float) @ xc).mean() / (xc @ xc))
+
         s = slope(w)
         p = 2 * min((vals <= 0).mean(), (vals >= 0).mean())
         dose[m] = {"n_questions": int(len(w)), "slope_pp_per_repetition": s,
