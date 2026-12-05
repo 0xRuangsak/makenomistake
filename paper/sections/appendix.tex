@@ -9,6 +9,9 @@ Every deviation was recorded before the affected data were analysed. The full te
 \item \textbf{Staged allocation.} The registered plan ran P0, P1, P10, P8 and P9 together for all models (M1) and interleaved Haiku's variants with them (M2). Amendment A1 reordered collection into M1 (P0/P1/P10), M2 (P8/P9/P0r), M3 (Haiku variants) and M4 (other variants, optional), to protect the primary comparison against usage limits.
 \item \textbf{H3a and H4 baseline.} These contrasts use the time-matched replicate P0r instead of M1's P0. The P0-based versions are reported as sensitivity analyses.
 \item \textbf{Two answer types added before the main data:} full orderings (\texttt{namelist}) and printed program output (\texttt{pyout}).
+\item \textbf{Retries after usage-limit refusals.} §6.4 caps retries at two per job. Usage-limit refusals never reach a model, so only attempts with at least one real model response count towards the cap.
+\item \textbf{M3 deferred, M4 not run.} Collection stopped after M1 and M2 to respect the subscription's weekly allowance (§6.5 allows stopping when usage limits make continuation infeasible). The exploratory family is restricted to the contrasts that were collected.
+\item \textbf{Same-window sensitivity analysis added.} Because the usage limits split M1 across several collection windows, H1 is also estimated on pairs answered within the same window. This analysis was added after the interruption and before any outcome was inspected.
 \end{enumerate}
 
 \section{Data integrity}
