@@ -2,7 +2,7 @@
 """Write Workflow scripts that re-run planned jobs that have no successful result yet
 (protocol §6.4: at most two retries per job, each in a fresh subagent).
 
-    python scripts/collect_results.py m1 && python scripts/build_retry.py m1
+    python scripts/collect_results.py m1 && python scripts/build_retry.py m1 [chunk_size]
 """
 import json
 import pathlib
@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from mnm.conditions import ANSWER_SCHEMA, EFFORT  # noqa: E402
 
 MAX_ATTEMPTS = 3  # original + two retries
-CHUNK = 45  # jobs per Workflow script; several scripts run concurrently
+CHUNK = int(sys.argv[2]) if len(sys.argv) > 2 else 45  # jobs per Workflow script
 
 plan = sys.argv[1]
 jobs = [json.loads(l) for l in (ROOT / "results" / "plans" / f"{plan}.jsonl").open()]
@@ -24,7 +24,10 @@ if rp.exists():
 todo = {}
 for j in jobs:
     r = raw.get(j["job_id"])
-    if r is None or (r["error_status"] is not None and r["n_attempts"] < MAX_ATTEMPTS):
+    # Only attempts that reached a model count toward the cap: a usage-limit refusal never
+    # produces a model response (deviation logged 2026-12-05).
+    n_used = r.get("n_model_attempts", r.get("n_attempts", 0)) if r else 0
+    if r is None or (r["error_status"] is not None and n_used < MAX_ATTEMPTS):
         todo.setdefault(j["model"], []).append(j)
 out_dir = ROOT / "workflows" / plan
 for old in out_dir.glob(f"mnm-{plan}-retry-*.js"):

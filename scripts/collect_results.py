@@ -75,9 +75,14 @@ def parse_agent(run_dir, agent_id):
     usage = dict(input_tokens=0, cache_creation_input_tokens=0, cache_read_input_tokens=0,
                  output_tokens=0, thinking_tokens=0)
     blocks, tools = [], []
+    harness_errors = []
     for mid in order:
         r = msgs[mid]
         m = r["message"]
+        if m.get("model") == "<synthetic>":
+            # harness-generated message (e.g. a usage-limit refusal), not a model response
+            harness_errors += [c.get("text") for c in m.get("content", []) if c.get("type") == "text"]
+            continue
         served.append(m.get("model"))
         requested.append(r.get("requestedModel"))
         efforts.append(r.get("effort"))
@@ -116,7 +121,9 @@ def parse_agent(run_dir, agent_id):
                 requested_models=sorted(set(filter(None, requested))),
                 efforts=sorted(set(filter(None, efforts))),
                 service_tiers=sorted(set(filter(None, tiers))),
-                n_api_responses=len(order), usage=usage, response_blocks=blocks,
+                n_api_responses=len(order) - sum(1 for mid in order
+                                                 if msgs[mid]["message"].get("model") == "<synthetic>"),
+                harness_errors=harness_errors, usage=usage, response_blocks=blocks,
                 tool_calls=tools, delivered_task_text=task_text,
                 started_at=first_ts, finished_at=last_ts, latency_ms=latency,
                 subagent_type=meta.get("agentType"), meta_model=meta.get("model"), **prefix)
@@ -179,9 +186,13 @@ def main():
                 is_using_overage=use.get("is_using_overage"),
                 service_tiers=use.get("service_tiers"),
                 error_status=None if good else "no_result",
+                harness_errors=sorted({e for a in atts for e in (a.get("harness_errors") or [])}),
                 n_attempts=len(atts),
+                # attempts that reached a model (>=1 API response); usage-limit refusals do not
+                n_model_attempts=sum(1 for a in atts if (a.get("n_api_responses") or 0) > 0),
                 attempts=[dict(run_id=a["run_id"], agent_id=a["agent_id"],
-                               has_result=a["has_result"]) for a in atts])
+                               has_result=a["has_result"],
+                               n_api_responses=a.get("n_api_responses")) for a in atts])
             n_ok += bool(good)
             n_fail += not good
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
