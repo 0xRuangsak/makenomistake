@@ -7,6 +7,7 @@ and graded_main.csv, so that no number in the manuscript is transcribed by hand.
 import json
 import pathlib
 
+import numpy as np
 import pandas as pd
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -94,6 +95,52 @@ def macros():
         m["ThinkDiff"] = f"{so['mean_diff']:+.0f}"
         m["ThinkDiffLo"] = f"{so['ci95_mean_diff'][0]:+.0f}"
         m["ThinkDiffHi"] = f"{so['ci95_mean_diff'][1]:+.0f}"
+    # Mechanism outcomes, sensitivity analyses and the discordance rate quoted in the text.
+    for key, tag in [("thinking_tokens", "Think"), ("output_tokens", "Out"), ("latency_ms", "Lat")]:
+        so = h.get("secondary_outcomes", {}).get(key)
+        if so and so.get("mean_reference"):
+            scale = 1000.0 if key == "latency_ms" else 1.0
+            fmt = "{:+.1f}" if key == "latency_ms" else "{:+.0f}"
+            m[f"{tag}DiffH"] = fmt.format(so["mean_diff"] / scale)
+            m[f"{tag}DiffHLo"] = fmt.format(so["ci95_mean_diff"][0] / scale)
+            m[f"{tag}DiffHHi"] = fmt.format(so["ci95_mean_diff"][1] / scale)
+            m[f"{tag}RelH"] = f"{100 * so['mean_diff'] / so['mean_reference']:+.0f}"
+            m[f"{tag}Wp"] = p_fmt(so["wilcoxon_p"])
+            m[f"{tag}MeanPzero"] = f"{so['mean_reference'] / scale:,.0f}".replace(",", "{,}")
+    h2 = A.get("secondary", {}).get("H2", {})
+    so2 = h2.get("secondary_outcomes", {}).get("thinking_tokens")
+    if so2:
+        m["ThinkDiffPlacebo"] = f"{so2['mean_diff']:+.0f}"
+        m["ThinkDiffPlaceboWp"] = p_fmt(so2["wilcoxon_p"])
+    m["MNMEdisc"] = f"{100 * h['discordance_rate']:.1f}"
+    m["ErrPzero"] = f"{100 - h['acc_reference']:.1f}"
+    m["MNMEgeeOR"] = f"{np.exp(h['gee']['log_odds_treat']):.2f}"
+    m["MNMEgeeP"] = p_fmt(h["gee"]["p"])
+    m["MNMEor"] = f"{h['paired_odds_ratio']:.2f}"
+    m["MNMEorLo"] = f"{h['paired_odds_ratio_ci95'][0]:.2f}"
+    m["MNMEorHi"] = f"{h['paired_odds_ratio_ci95'][1]:.2f}"
+    for key, tag in [("sensitivity_same_window", "SW"), ("sensitivity_exclude_parse_fail", "XP"),
+                     ("sensitivity_exclude_tool_pairs", "XT")]:
+        sv = h.get(key)
+        if sv:
+            m[f"MNME{tag}pairs"] = str(sv["n_pairs"])
+            m[f"MNME{tag}"] = f"{sv['delta_pp']:+.1f}"
+            m[f"MNME{tag}ciLo"] = f"{sv['ci95_pp'][0]:+.1f}"
+            m[f"MNME{tag}ciHi"] = f"{sv['ci95_pp'][1]:+.1f}"
+            m[f"MNME{tag}p"] = p_fmt(sv["p_mcnemar"])
+    for hk in ["H3a", "H4"]:
+        sv = A.get("secondary_sensitivity_vs_M1_P0", {}).get(hk)
+        if sv:
+            t = "Three" if hk == "H3a" else "Four"
+            m[f"Sens{t}delta"] = f"{sv['delta_pp']:+.1f}"
+            m[f"Sens{t}ciLo"] = f"{sv['ci95_pp'][0]:+.1f}"
+            m[f"Sens{t}ciHi"] = f"{sv['ci95_pp'][1]:+.1f}"
+            m[f"Sens{t}p"] = p_fmt(sv["p_mcnemar"])
+    for hk, t in [("H2", "Two"), ("H3a", "Threea"), ("H3b", "Threeb"), ("H4", "Four")]:
+        hh = A.get("secondary", {}).get(hk)
+        if hh:
+            m[f"Sec{t}ninetyLo"] = f"{hh['ci90_pp'][0]:+.1f}"
+            m[f"Sec{t}ninetyHi"] = f"{hh['ci90_pp'][1]:+.1f}"
     lines = []
     for k, v in m.items():
         lines.append(f"\\newcommand{{\\{k}}}{{{v}}}")
@@ -193,14 +240,18 @@ def integrity():
         rows.append(f"{MODEL_TEX[mod]} & {len(s):,} & \\texttt{{{', '.join(c['served_models'][mod])}}} & "
                     f"{', '.join(sorted(set(s.effort.dropna())))} & {int((s.n_tool_calls > 0).sum())} & "
                     f"{int((~s.parse_ok.astype(bool)).sum())} & {int(s.prompt_delivered_match.astype(bool).sum()):,} & "
-                    f"{int(s.is_using_overage.astype(str).str.lower().eq('true').sum())} \\\\".replace(",", "{,}", 1))
+                    f"{int(s.is_using_overage.astype(str).str.lower().eq('true').sum())}/"
+                    f"{int(s.is_using_overage.astype(str).str.lower().isin(['true', 'false']).sum())} & "
+                    f"{int(s.service_tiers.astype(str).eq('standard').sum()):,} \\\\".replace(",", "{,}"))
     L = ["\\begin{table}[h]", "\\centering\\small",
          "\\caption{Integrity of the main-experiment invocations, read from the harness transcripts.}",
          "\\label{tab:integrity}",
-         "\\begin{tabular}{lrlcrrrr}", "\\toprule",
-         "Model & Responses & Served model ID & Effort & Tool use & Parse fail & Prompt exact & Overage \\\\",
-         "\\midrule", *rows, "\\bottomrule", "\\end{tabular}", "\\end{table}",
-         f"Invocations without a result after retries: {c['failed']}."]
+         "\\begin{tabular}{lrlcrrrrr}", "\\toprule",
+         "Model & Responses & Served model ID & Effort & Tool use & Parse fail & Prompt exact & Overage$^a$ & Std.\\ tier \\\\",
+         "\\midrule", *rows, "\\bottomrule", "\\end{tabular}",
+         f"\\par\\smallskip\\footnotesize Invocations without a result after retries: {c['failed']}. "
+         "$^a$Responses whose harness snapshot recorded \\texttt{isUsingOverage}=\\texttt{true}, out of those "
+         "for which the harness wrote a snapshot at all. Std.\\ tier: responses reporting the \\texttt{standard} service tier.", "\\end{table}"]
     write("integrity", "\n".join(L) + "\n")
 
 

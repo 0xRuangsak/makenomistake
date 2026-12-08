@@ -20,6 +20,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
@@ -70,13 +71,23 @@ def boot_acc_ci(y, qids):
     return np.percentile(vals, [2.5, 97.5]) * 100
 
 
+# Per-model CIs already reported in the analysis (and so in the paper's tables), keyed by
+# (model, treatment, reference). Figures reuse them so that a contrast shows the same interval
+# everywhere; other contrasts are bootstrapped here with a seed fixed per contrast.
+REPORTED_CI = {}
+
+
 def paired_delta_ci(df, model, a, b):
     d = df[(df.requested_model == model) & df.condition.isin([a, b])]
     w = d.pivot_table(index="question_id", columns="condition", values="correct").dropna()
     if not len(w):
         return None
     diff = (w[a] - w[b]).values
-    idx = RNG.integers(0, len(diff), size=(B, len(diff)))
+    if (model, a, b) in REPORTED_CI:
+        lo, hi = REPORTED_CI[(model, a, b)]
+        return diff.mean() * 100, lo, hi, len(diff)
+    seed = 20261204 + sum(ord(ch) for ch in f"{model}|{a}|{b}")
+    idx = np.random.default_rng(seed).integers(0, len(diff), size=(B, len(diff)))
     bs = diff[idx].mean(1) * 100
     return diff.mean() * 100, np.percentile(bs, 2.5), np.percentile(bs, 97.5), len(diff)
 
@@ -131,8 +142,7 @@ def fig_delta_all(df, models, ref="P0", name="fig2_delta_vs_baseline", conds=Non
     ax.invert_yaxis()
     ax.set_xlabel("Paired accuracy difference (percentage points), 95% bootstrap CI")
     ax.grid(axis="y", visible=False)
-    if title:
-        ax.set_title(title, loc="left", color=TEXT, fontsize=9.5)
+    # The figure title is left to the paper caption: an axes title collides with the legend row.
     ax.legend(loc="lower right", ncol=len(models), bbox_to_anchor=(1, 1.0))
     save(fig, name)
 
@@ -179,6 +189,9 @@ def fig_by_category(A):
 def fig_by_difficulty(df, models):
     fig, axes = plt.subplots(1, len(models), figsize=(2.4 * len(models) + 0.6, 2.6), sharey=True)
     axes = np.atleast_1d(axes)
+    sub = df[df.condition.isin(["P0", "P1", "P10"])]
+    lowest = (sub.groupby(["requested_model", "condition", "level"]).correct.mean() * 100).min()
+    y_lo = max(0, 10 * np.floor((lowest - 3) / 10))
     for ax, m in zip(axes, models):
         for c, ls, mk in [("P0", "-", "o"), ("P1", "--", "s"), ("P10", ":", "^")]:
             s = df[(df.requested_model == m) & (df.condition == c)]
@@ -191,8 +204,8 @@ def fig_by_difficulty(df, models):
         ax.set_title(MODEL_LABEL[m], loc="left", fontsize=9.5, color=TEXT)
         ax.set_xticks([1, 2, 3, 4])
         ax.set_xlabel("Difficulty level")
-        ax.set_ylim(-3, 103)
-    axes[0].set_ylabel("Accuracy (%)")
+        ax.set_ylim(y_lo, 101.5)
+    axes[0].set_ylabel(f"Accuracy (%), axis from {y_lo:.0f}")
     axes[-1].legend(loc="lower left", fontsize=7.5)
     save(fig, "fig5_by_difficulty")
 
@@ -224,6 +237,11 @@ def fig_tokens(df, models):
     ax.set_yticklabels([SHORT.get(c, c) for c in conds])
     ax.invert_yaxis()
     ax.set_xscale("log")
+    lo, hi = ax.get_xlim()
+    ticks = [t for t in [500, 750, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 12000] if lo <= t <= hi]
+    ax.xaxis.set_major_locator(matplotlib.ticker.FixedLocator(ticks))
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
     ax.set_xlabel("Mean thinking tokens per response (log scale), 95% bootstrap CI")
     ax.grid(axis="y", visible=False)
     ax.legend(loc="lower right", ncol=len(models), bbox_to_anchor=(1, 1.0))
@@ -236,6 +254,10 @@ def main():
     df = df[df.completed == 1].copy()
     A = json.loads((ROOT / "results" / "processed" / f"analysis_{plan}.json").read_text())
     models = [m for m in ["haiku", "sonnet", "opus"] if m in set(df.requested_model)]
+    h1 = A.get("H1", {})
+    for m, v in h1.get("per_model", {}).items():
+        if "ci95_pp" in v:
+            REPORTED_CI[(m, h1["treatment"], h1["reference"])] = tuple(v["ci95_pp"])
     fig_overall(df, models)
     # P8/P9 are compared with the time-matched baseline replicate P0r (amendment A1.4);
     # the P0r row itself is the A/A check against P0.

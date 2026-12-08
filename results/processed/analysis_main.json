@@ -1,0 +1,3304 @@
+{
+  "plan": "main",
+  "models": [
+    "haiku",
+    "sonnet",
+    "opus"
+  ],
+  "bootstrap_B": 10000,
+  "seed": 20261204,
+  "margin_pp": 3.0,
+  "completion": {
+    "planned_or_attempted": 4320,
+    "completed": 4320,
+    "failed": 0,
+    "served_models": {
+      "haiku": [
+        "claude-haiku-5-5"
+      ],
+      "sonnet": [
+        "claude-sonnet-5-5"
+      ],
+      "opus": [
+        "claude-opus-5-5"
+      ]
+    },
+    "effort_recorded": [
+      "medium"
+    ],
+    "prompt_delivered_match_all": true,
+    "tool_call_invocations": 1,
+    "parse_failures": 25,
+    "distinct_system_hashes": {
+      "haiku": [
+        3644403277
+      ],
+      "sonnet": [
+        483444025
+      ],
+      "opus": [
+        483444025
+      ]
+    }
+  },
+  "H1": {
+    "contrast": "H1: P1 vs P0",
+    "treatment": "P1",
+    "reference": "P0",
+    "models": [
+      "haiku",
+      "sonnet",
+      "opus"
+    ],
+    "n_pairs": 720,
+    "n_questions": 240,
+    "stages": {
+      "P1": [
+        "m1"
+      ],
+      "P0": [
+        "m1"
+      ]
+    },
+    "cross_stage": false,
+    "acc_treatment": 93.8888888888889,
+    "acc_reference": 93.19444444444444,
+    "delta_pp": 0.6944444444444445,
+    "ci95_pp": [
+      -1.3888888888888915,
+      2.9166666666666634
+    ],
+    "ci90_pp": [
+      -1.1111111111111107,
+      2.500000000000002
+    ],
+    "se_boot_pp": 1.1078638889956565,
+    "n10": 33,
+    "n01": 28,
+    "discordance_rate": 0.08472222222222223,
+    "p_mcnemar": 0.6089207154048286,
+    "paired_odds_ratio": 1.1785714285714286,
+    "paired_odds_ratio_ci95": [
+      0.6906139076747421,
+      2.0243999893634164
+    ],
+    "relative_error_reduction": 0.10204081632653245,
+    "rer_ci95": [
+      -0.2702702702702691,
+      0.3600000000000015
+    ],
+    "equivalent_within_margin": true,
+    "mde_pp_bootstrap": 3.1037750950913776,
+    "mde_pp_independent_pairs": 3.0390388946932902,
+    "per_model": {
+      "haiku": {
+        "n": 240,
+        "acc_treatment": 90.41666666666667,
+        "acc_reference": 88.33333333333333,
+        "delta_pp": 2.083333333333333,
+        "n10": 17,
+        "n01": 12,
+        "p_mcnemar": 0.45825831964612007,
+        "se_boot_pp": 2.2264020908093687,
+        "ci95_pp": [
+          -2.083333333333337,
+          6.260416666666515
+        ],
+        "ci90_pp": [
+          -1.6666666666666607,
+          5.833333333333335
+        ],
+        "equivalent_within_margin": false
+      },
+      "sonnet": {
+        "n": 240,
+        "acc_treatment": 95.41666666666667,
+        "acc_reference": 94.58333333333333,
+        "delta_pp": 0.8333333333333334,
+        "n10": 10,
+        "n01": 8,
+        "p_mcnemar": 0.8145294189453125,
+        "se_boot_pp": 1.7663617022253773,
+        "ci95_pp": [
+          -2.500000000000002,
+          4.166666666666674
+        ],
+        "ci90_pp": [
+          -2.083333333333337,
+          3.749999999999998
+        ],
+        "equivalent_within_margin": false
+      },
+      "opus": {
+        "n": 240,
+        "acc_treatment": 95.83333333333334,
+        "acc_reference": 96.66666666666667,
+        "delta_pp": -0.8333333333333334,
+        "n10": 6,
+        "n01": 8,
+        "p_mcnemar": 0.79052734375,
+        "se_boot_pp": 1.5617295196728507,
+        "ci95_pp": [
+          -3.749999999999998,
+          2.083333333333337
+        ],
+        "ci90_pp": [
+          -3.3333333333333326,
+          1.6666666666666718
+        ],
+        "equivalent_within_margin": false
+      }
+    },
+    "per_model_p_holm": {
+      "haiku": 1.0,
+      "opus": 1.0,
+      "sonnet": 1.0
+    },
+    "classification": "practical equivalence",
+    "gee": {
+      "log_odds_treat": 0.11682165435102589,
+      "se": 0.18731441898175766,
+      "p": 0.5328468865280094,
+      "n_obs": 1440
+    },
+    "secondary_outcomes": {
+      "thinking_tokens": {
+        "mean_treatment": 2640.7930555555554,
+        "mean_reference": 2370.3055555555557,
+        "mean_diff": 270.4875,
+        "median_treatment": 1441.5,
+        "median_reference": 1312.0,
+        "wilcoxon_p": 2.0380204479773393e-27,
+        "n": 720,
+        "ci95_mean_diff": [
+          96.46611111111112,
+          455.5936458333333
+        ]
+      },
+      "output_tokens": {
+        "mean_treatment": 2801.195833333333,
+        "mean_reference": 2532.3069444444445,
+        "mean_diff": 268.8888888888889,
+        "median_treatment": 1659.5,
+        "median_reference": 1502.0,
+        "wilcoxon_p": 1.1166134032553621e-20,
+        "n": 720,
+        "ci95_mean_diff": [
+          95.14263888888888,
+          452.64920138888886
+        ]
+      },
+      "latency_ms": {
+        "mean_treatment": 15056.368055555555,
+        "mean_reference": 13599.654166666667,
+        "mean_diff": 1456.713888888889,
+        "median_treatment": 10176.5,
+        "median_reference": 9331.0,
+        "wilcoxon_p": 2.608053435905592e-19,
+        "n": 720,
+        "ci95_mean_diff": [
+          687.1900694444445,
+          2344.950312499999
+        ]
+      },
+      "visible_text_chars": {
+        "mean_treatment": 10.102777777777778,
+        "mean_reference": 7.904166666666667,
+        "mean_diff": 2.198611111111111,
+        "median_treatment": 0.0,
+        "median_reference": 0.0,
+        "wilcoxon_p": 0.6175230069024554,
+        "n": 720,
+        "ci95_mean_diff": [
+          -5.576597222222222,
+          10.68489583333333
+        ]
+      }
+    },
+    "sensitivity_exclude_tool_pairs": {
+      "n_pairs": 720,
+      "delta_pp": 0.6944444444444445,
+      "ci95_pp": [
+        -1.527777777777776,
+        2.9166666666666634
+      ],
+      "p_mcnemar": 0.6089207154048286
+    },
+    "sensitivity_exclude_parse_fail": {
+      "n_pairs": 715,
+      "delta_pp": 0.851063829787234,
+      "ci95_pp": [
+        -1.268895769955092,
+        3.0851147993536223
+      ],
+      "p_mcnemar": 0.5189580031896519
+    },
+    "sensitivity_same_window": {
+      "n_pairs": 701,
+      "delta_pp": 0.582029657924698,
+      "ci95_pp": [
+        -1.7005816460632146,
+        2.866547141846678
+      ],
+      "p_mcnemar": 0.6988834276200058
+    },
+    "collection_windows": {
+      "m2-w1": 1984,
+      "m1-w0": 1387,
+      "m1-w1": 623,
+      "m1-w2": 150,
+      "m2-w2": 106,
+      "m2-w0": 70
+    },
+    "heterogeneity_H5": {
+      "Q": 1.2547073762039274,
+      "df": 2,
+      "p": 0.5340030715341023,
+      "weighted_mean_pp": 0.370836012194526
+    }
+  },
+  "secondary": {
+    "H2": {
+      "contrast": "H2: P1 vs P10",
+      "treatment": "P1",
+      "reference": "P10",
+      "models": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ],
+      "n_pairs": 720,
+      "n_questions": 240,
+      "stages": {
+        "P1": [
+          "m1"
+        ],
+        "P10": [
+          "m1"
+        ]
+      },
+      "cross_stage": false,
+      "acc_treatment": 93.8888888888889,
+      "acc_reference": 93.05555555555554,
+      "delta_pp": 0.8333333333333334,
+      "ci95_pp": [
+        -1.2499999999999991,
+        2.777777777777779
+      ],
+      "ci90_pp": [
+        -0.833333333333334,
+        2.500000000000002
+      ],
+      "se_boot_pp": 1.0206408515904541,
+      "n10": 30,
+      "n01": 24,
+      "discordance_rate": 0.075,
+      "p_mcnemar": 0.49661743531793345,
+      "paired_odds_ratio": 1.25,
+      "paired_odds_ratio_ci95": [
+        0.7064855969117385,
+        2.2341895294249667
+      ],
+      "relative_error_reduction": 0.12000000000000319,
+      "rer_ci95": [
+        -0.19999999999999754,
+        0.3636363636363626
+      ],
+      "equivalent_within_margin": true,
+      "mde_pp_bootstrap": 2.859412322818048,
+      "mde_pp_independent_pairs": 2.85935593970862,
+      "per_model": {
+        "haiku": {
+          "n": 240,
+          "acc_treatment": 90.41666666666667,
+          "acc_reference": 88.33333333333333,
+          "delta_pp": 2.083333333333333,
+          "n10": 14,
+          "n01": 9,
+          "p_mcnemar": 0.4048728942871094
+        },
+        "sonnet": {
+          "n": 240,
+          "acc_treatment": 95.41666666666667,
+          "acc_reference": 95.0,
+          "delta_pp": 0.4166666666666667,
+          "n10": 10,
+          "n01": 9,
+          "p_mcnemar": 1.0
+        },
+        "opus": {
+          "n": 240,
+          "acc_treatment": 95.83333333333334,
+          "acc_reference": 95.83333333333334,
+          "delta_pp": 0.0,
+          "n10": 6,
+          "n01": 6,
+          "p_mcnemar": 1.0
+        }
+      },
+      "secondary_outcomes": {
+        "thinking_tokens": {
+          "mean_treatment": 2640.7930555555554,
+          "mean_reference": 2298.198611111111,
+          "mean_diff": 342.59444444444443,
+          "median_treatment": 1441.5,
+          "median_reference": 1290.5,
+          "wilcoxon_p": 1.951236877858256e-30,
+          "n": 720
+        },
+        "output_tokens": {
+          "mean_treatment": 2801.195833333333,
+          "mean_reference": 2442.538888888889,
+          "mean_diff": 358.65694444444443,
+          "median_treatment": 1659.5,
+          "median_reference": 1463.0,
+          "wilcoxon_p": 2.0144502863203938e-28,
+          "n": 720
+        },
+        "latency_ms": {
+          "mean_treatment": 15056.368055555555,
+          "mean_reference": 13278.747222222222,
+          "mean_diff": 1777.6208333333334,
+          "median_treatment": 10176.5,
+          "median_reference": 9217.5,
+          "wilcoxon_p": 7.752934454901732e-25,
+          "n": 720
+        },
+        "visible_text_chars": {
+          "mean_treatment": 10.102777777777778,
+          "mean_reference": 5.445833333333334,
+          "mean_diff": 4.656944444444444,
+          "median_treatment": 0.0,
+          "median_reference": 0.0,
+          "wilcoxon_p": 0.9931289468398481,
+          "n": 720
+        }
+      },
+      "gee": {
+        "log_odds_treat": 0.13869433088619643,
+        "se": 0.17109223916470487,
+        "p": 0.4175720422870035,
+        "n_obs": 1440
+      },
+      "p_holm": 1.0,
+      "classification": "practical equivalence"
+    },
+    "H3a": {
+      "contrast": "H3a: P8 vs P0r",
+      "treatment": "P8",
+      "reference": "P0r",
+      "models": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ],
+      "n_pairs": 720,
+      "n_questions": 240,
+      "stages": {
+        "P8": [
+          "m2"
+        ],
+        "P0r": [
+          "m2"
+        ]
+      },
+      "cross_stage": false,
+      "acc_treatment": 94.02777777777779,
+      "acc_reference": 94.30555555555556,
+      "delta_pp": -0.27777777777777785,
+      "ci95_pp": [
+        -2.2222222222222214,
+        1.666666666666668
+      ],
+      "ci90_pp": [
+        -1.8055555555555602,
+        1.388888888888884
+      ],
+      "se_boot_pp": 0.9768319716007303,
+      "n10": 25,
+      "n01": 27,
+      "discordance_rate": 0.07222222222222222,
+      "p_mcnemar": 0.8898839652765371,
+      "paired_odds_ratio": 0.9259259259259259,
+      "paired_odds_ratio_ci95": [
+        0.5154250978765864,
+        1.6573588990820607
+      ],
+      "relative_error_reduction": -0.048780487804876954,
+      "rer_ci95": [
+        -0.4772974308300404,
+        0.2545454545454538
+      ],
+      "equivalent_within_margin": true,
+      "mde_pp_bootstrap": 2.736678012216753,
+      "mde_pp_independent_pairs": 2.805905321246742,
+      "per_model": {
+        "haiku": {
+          "n": 240,
+          "acc_treatment": 90.41666666666667,
+          "acc_reference": 89.58333333333334,
+          "delta_pp": 0.8333333333333334,
+          "n10": 12,
+          "n01": 10,
+          "p_mcnemar": 0.8318119049072266
+        },
+        "sonnet": {
+          "n": 240,
+          "acc_treatment": 95.41666666666667,
+          "acc_reference": 95.83333333333334,
+          "delta_pp": -0.4166666666666667,
+          "n10": 8,
+          "n01": 9,
+          "p_mcnemar": 1.0
+        },
+        "opus": {
+          "n": 240,
+          "acc_treatment": 96.25,
+          "acc_reference": 97.5,
+          "delta_pp": -1.25,
+          "n10": 5,
+          "n01": 8,
+          "p_mcnemar": 0.5810546875
+        }
+      },
+      "secondary_outcomes": {
+        "thinking_tokens": {
+          "mean_treatment": 2683.0208333333335,
+          "mean_reference": 2354.277777777778,
+          "mean_diff": 328.74305555555554,
+          "median_treatment": 1437.0,
+          "median_reference": 1305.0,
+          "wilcoxon_p": 3.602904983242943e-32,
+          "n": 720
+        },
+        "output_tokens": {
+          "mean_treatment": 2831.188888888889,
+          "mean_reference": 2485.226388888889,
+          "mean_diff": 345.9625,
+          "median_treatment": 1655.5,
+          "median_reference": 1448.0,
+          "wilcoxon_p": 2.3201688600826917e-31,
+          "n": 720
+        },
+        "latency_ms": {
+          "mean_treatment": 15512.415277777778,
+          "mean_reference": 13680.5,
+          "mean_diff": 1831.9152777777779,
+          "median_treatment": 10651.0,
+          "median_reference": 9248.0,
+          "wilcoxon_p": 4.1319461785855933e-32,
+          "n": 720
+        },
+        "visible_text_chars": {
+          "mean_treatment": 4.411111111111111,
+          "mean_reference": 2.986111111111111,
+          "mean_diff": 1.425,
+          "median_treatment": 0.0,
+          "median_reference": 0.0,
+          "wilcoxon_p": 0.2266706061466216,
+          "n": 720
+        }
+      },
+      "gee": {
+        "log_odds_treat": -0.05140881835034569,
+        "se": 0.1817637497556531,
+        "p": 0.7773047226104857,
+        "n_obs": 1440
+      },
+      "p_holm": 1.0,
+      "classification": "practical equivalence"
+    },
+    "H3b": {
+      "contrast": "H3b: P8 vs P1",
+      "treatment": "P8",
+      "reference": "P1",
+      "models": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ],
+      "n_pairs": 720,
+      "n_questions": 240,
+      "stages": {
+        "P8": [
+          "m2"
+        ],
+        "P1": [
+          "m1"
+        ]
+      },
+      "cross_stage": true,
+      "acc_treatment": 94.02777777777779,
+      "acc_reference": 93.8888888888889,
+      "delta_pp": 0.1388888888888889,
+      "ci95_pp": [
+        -1.9444444444444449,
+        2.2222222222222214
+      ],
+      "ci90_pp": [
+        -1.6666666666666645,
+        1.9444444444444413
+      ],
+      "se_boot_pp": 1.0818133701425818,
+      "n10": 28,
+      "n01": 27,
+      "discordance_rate": 0.0763888888888889,
+      "p_mcnemar": 1.0,
+      "paired_odds_ratio": 1.037037037037037,
+      "paired_odds_ratio_ci95": [
+        0.5890807147684507,
+        1.8285646309135029
+      ],
+      "relative_error_reduction": 0.022727272727272253,
+      "rer_ci95": [
+        -0.4117647058823567,
+        0.32000000000000167
+      ],
+      "equivalent_within_margin": true,
+      "mde_pp_bootstrap": 3.0307923465484303,
+      "mde_pp_independent_pairs": 2.8857100077831905,
+      "per_model": {
+        "haiku": {
+          "n": 240,
+          "acc_treatment": 90.41666666666667,
+          "acc_reference": 90.41666666666667,
+          "delta_pp": 0.0,
+          "n10": 10,
+          "n01": 10,
+          "p_mcnemar": 1.0
+        },
+        "sonnet": {
+          "n": 240,
+          "acc_treatment": 95.41666666666667,
+          "acc_reference": 95.41666666666667,
+          "delta_pp": 0.0,
+          "n10": 9,
+          "n01": 9,
+          "p_mcnemar": 1.0
+        },
+        "opus": {
+          "n": 240,
+          "acc_treatment": 96.25,
+          "acc_reference": 95.83333333333334,
+          "delta_pp": 0.4166666666666667,
+          "n10": 9,
+          "n01": 8,
+          "p_mcnemar": 1.0
+        }
+      },
+      "secondary_outcomes": {
+        "thinking_tokens": {
+          "mean_treatment": 2683.0208333333335,
+          "mean_reference": 2640.7930555555554,
+          "mean_diff": 42.227777777777774,
+          "median_treatment": 1437.0,
+          "median_reference": 1441.5,
+          "wilcoxon_p": 0.22969223666914917,
+          "n": 720
+        },
+        "output_tokens": {
+          "mean_treatment": 2831.188888888889,
+          "mean_reference": 2801.195833333333,
+          "mean_diff": 29.993055555555557,
+          "median_treatment": 1655.5,
+          "median_reference": 1659.5,
+          "wilcoxon_p": 0.5328896664482357,
+          "n": 720
+        },
+        "latency_ms": {
+          "mean_treatment": 15512.415277777778,
+          "mean_reference": 15056.368055555555,
+          "mean_diff": 456.0472222222222,
+          "median_treatment": 10651.0,
+          "median_reference": 10176.5,
+          "wilcoxon_p": 1.4228750491366084e-06,
+          "n": 720
+        },
+        "visible_text_chars": {
+          "mean_treatment": 4.411111111111111,
+          "mean_reference": 10.102777777777778,
+          "mean_diff": -5.691666666666666,
+          "median_treatment": 0.0,
+          "median_reference": 0.0,
+          "wilcoxon_p": 0.015072335488553518,
+          "n": 720
+        }
+      },
+      "gee": {
+        "log_odds_treat": 0.024743720608658,
+        "se": 0.19305745957899323,
+        "p": 0.898016301680424,
+        "n_obs": 1440
+      },
+      "p_holm": 1.0,
+      "classification": "practical equivalence"
+    },
+    "H4": {
+      "contrast": "H4: P9 vs P0r",
+      "treatment": "P9",
+      "reference": "P0r",
+      "models": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ],
+      "n_pairs": 720,
+      "n_questions": 240,
+      "stages": {
+        "P9": [
+          "m2"
+        ],
+        "P0r": [
+          "m2"
+        ]
+      },
+      "cross_stage": false,
+      "acc_treatment": 92.5,
+      "acc_reference": 94.30555555555556,
+      "delta_pp": -1.8055555555555558,
+      "ci95_pp": [
+        -3.8888888888888897,
+        0.2777777777777768
+      ],
+      "ci90_pp": [
+        -3.6111111111111094,
+        -0.13888888888888468
+      ],
+      "se_boot_pp": 1.0692961338868399,
+      "n10": 22,
+      "n01": 35,
+      "discordance_rate": 0.07916666666666666,
+      "p_mcnemar": 0.11116111910399346,
+      "paired_odds_ratio": 0.6285714285714286,
+      "paired_odds_ratio_ci95": [
+        0.3512685971025829,
+        1.1019513002227266
+      ],
+      "relative_error_reduction": -0.3170731707317077,
+      "rer_ci95": [
+        -0.8333333333333338,
+        0.04257631822386622
+      ],
+      "equivalent_within_margin": false,
+      "mde_pp_bootstrap": 2.995724242482716,
+      "mde_pp_independent_pairs": 2.937708965702056,
+      "per_model": {
+        "haiku": {
+          "n": 240,
+          "acc_treatment": 87.08333333333333,
+          "acc_reference": 89.58333333333334,
+          "delta_pp": -2.5,
+          "n10": 12,
+          "n01": 18,
+          "p_mcnemar": 0.36159460805356514
+        },
+        "sonnet": {
+          "n": 240,
+          "acc_treatment": 91.66666666666666,
+          "acc_reference": 95.83333333333334,
+          "delta_pp": -4.166666666666666,
+          "n10": 4,
+          "n01": 14,
+          "p_mcnemar": 0.0308837890625
+        },
+        "opus": {
+          "n": 240,
+          "acc_treatment": 98.75,
+          "acc_reference": 97.5,
+          "delta_pp": 1.25,
+          "n10": 6,
+          "n01": 3,
+          "p_mcnemar": 0.5078125
+        }
+      },
+      "secondary_outcomes": {
+        "thinking_tokens": {
+          "mean_treatment": 2719.563888888889,
+          "mean_reference": 2354.277777777778,
+          "mean_diff": 365.2861111111111,
+          "median_treatment": 1302.0,
+          "median_reference": 1305.0,
+          "wilcoxon_p": 0.014501378718592816,
+          "n": 720
+        },
+        "output_tokens": {
+          "mean_treatment": 2921.0402777777776,
+          "mean_reference": 2485.226388888889,
+          "mean_diff": 435.81388888888887,
+          "median_treatment": 1570.0,
+          "median_reference": 1448.0,
+          "wilcoxon_p": 2.9557975434991707e-10,
+          "n": 720
+        },
+        "latency_ms": {
+          "mean_treatment": 15992.584722222222,
+          "mean_reference": 13680.5,
+          "mean_diff": 2312.0847222222224,
+          "median_treatment": 10286.5,
+          "median_reference": 9248.0,
+          "wilcoxon_p": 5.920736808284408e-12,
+          "n": 720
+        },
+        "visible_text_chars": {
+          "mean_treatment": 5.194444444444445,
+          "mean_reference": 2.986111111111111,
+          "mean_diff": 2.2083333333333335,
+          "median_treatment": 0.0,
+          "median_reference": 0.0,
+          "wilcoxon_p": 0.23033309655986045,
+          "n": 720
+        }
+      },
+      "gee": {
+        "log_odds_treat": -0.30300005399705143,
+        "se": 0.17910849273904295,
+        "p": 0.09070082737080133,
+        "n_obs": 1440
+      },
+      "p_holm": 0.4446444764159738,
+      "classification": "inconclusive"
+    }
+  },
+  "secondary_sensitivity_vs_M1_P0": {
+    "H3a": {
+      "n_pairs": 720,
+      "delta_pp": 0.8333333333333334,
+      "ci95_pp": [
+        -0.9722222222222224,
+        2.777777777777775
+      ],
+      "p_mcnemar": 0.49661743531793345,
+      "cross_stage": true,
+      "per_model": {
+        "haiku": {
+          "n": 240,
+          "acc_treatment": 90.41666666666667,
+          "acc_reference": 88.33333333333333,
+          "delta_pp": 2.083333333333333,
+          "n10": 16,
+          "n01": 11,
+          "p_mcnemar": 0.44206833839416504
+        },
+        "sonnet": {
+          "n": 240,
+          "acc_treatment": 95.41666666666667,
+          "acc_reference": 94.58333333333333,
+          "delta_pp": 0.8333333333333334,
+          "n10": 9,
+          "n01": 7,
+          "p_mcnemar": 0.803619384765625
+        },
+        "opus": {
+          "n": 240,
+          "acc_treatment": 96.25,
+          "acc_reference": 96.66666666666667,
+          "delta_pp": -0.4166666666666667,
+          "n10": 5,
+          "n01": 6,
+          "p_mcnemar": 1.0
+        }
+      }
+    },
+    "H4": {
+      "n_pairs": 720,
+      "delta_pp": -0.6944444444444446,
+      "ci95_pp": [
+        -2.9166666666666634,
+        1.527777777777776
+      ],
+      "p_mcnemar": 0.5900533317766354,
+      "cross_stage": true,
+      "per_model": {
+        "haiku": {
+          "n": 240,
+          "acc_treatment": 87.08333333333333,
+          "acc_reference": 88.33333333333333,
+          "delta_pp": -1.25,
+          "n10": 12,
+          "n01": 15,
+          "p_mcnemar": 0.7011080384254456
+        },
+        "sonnet": {
+          "n": 240,
+          "acc_treatment": 91.66666666666666,
+          "acc_reference": 94.58333333333333,
+          "delta_pp": -2.9166666666666665,
+          "n10": 7,
+          "n01": 14,
+          "p_mcnemar": 0.18924713134765625
+        },
+        "opus": {
+          "n": 240,
+          "acc_treatment": 98.75,
+          "acc_reference": 96.66666666666667,
+          "delta_pp": 2.083333333333333,
+          "n10": 6,
+          "n01": 1,
+          "p_mcnemar": 0.125
+        }
+      }
+    }
+  },
+  "aa_check": {
+    "contrast": "A/A: P0r vs P0 (identical prompts)",
+    "treatment": "P0r",
+    "reference": "P0",
+    "models": [
+      "haiku",
+      "sonnet",
+      "opus"
+    ],
+    "n_pairs": 720,
+    "n_questions": 240,
+    "stages": {
+      "P0r": [
+        "m2"
+      ],
+      "P0": [
+        "m1"
+      ]
+    },
+    "cross_stage": true,
+    "acc_treatment": 94.30555555555556,
+    "acc_reference": 93.19444444444444,
+    "delta_pp": 1.1111111111111112,
+    "ci95_pp": [
+      -0.833333333333334,
+      3.055555555555556
+    ],
+    "ci90_pp": [
+      -0.5555555555555536,
+      2.777777777777775
+    ],
+    "se_boot_pp": 0.9956645272552729,
+    "n10": 29,
+    "n01": 21,
+    "discordance_rate": 0.06944444444444445,
+    "p_mcnemar": 0.3222363203575469,
+    "paired_odds_ratio": 1.380952380952381,
+    "paired_odds_ratio_ci95": [
+      0.7607507237419616,
+      2.547580706090573
+    ],
+    "relative_error_reduction": 0.1632653061224494,
+    "rer_ci95": [
+      -0.14705882352941377,
+      0.3888888888888886
+    ],
+    "equivalent_within_margin": true,
+    "mde_pp_bootstrap": 2.789439021757809,
+    "mde_pp_independent_pairs": 2.7514165358328793,
+    "per_model": {
+      "haiku": {
+        "n": 240,
+        "acc_treatment": 89.58333333333334,
+        "acc_reference": 88.33333333333333,
+        "delta_pp": 1.25,
+        "n10": 13,
+        "n01": 10,
+        "p_mcnemar": 0.6776394844055176
+      },
+      "sonnet": {
+        "n": 240,
+        "acc_treatment": 95.83333333333334,
+        "acc_reference": 94.58333333333333,
+        "delta_pp": 1.25,
+        "n10": 10,
+        "n01": 7,
+        "p_mcnemar": 0.629058837890625
+      },
+      "opus": {
+        "n": 240,
+        "acc_treatment": 97.5,
+        "acc_reference": 96.66666666666667,
+        "delta_pp": 0.8333333333333334,
+        "n10": 6,
+        "n01": 4,
+        "p_mcnemar": 0.75390625
+      }
+    },
+    "classification": "practical equivalence",
+    "per_model_discordance": {
+      "haiku": 0.09583333333333334,
+      "opus": 0.041666666666666664,
+      "sonnet": 0.07083333333333333
+    },
+    "secondary_outcomes": {
+      "thinking_tokens": {
+        "mean_treatment": 2354.277777777778,
+        "mean_reference": 2370.3055555555557,
+        "mean_diff": -16.02777777777778,
+        "median_treatment": 1305.0,
+        "median_reference": 1312.0,
+        "wilcoxon_p": 0.5674879122172536,
+        "n": 720
+      },
+      "output_tokens": {
+        "mean_treatment": 2485.226388888889,
+        "mean_reference": 2532.3069444444445,
+        "mean_diff": -47.080555555555556,
+        "median_treatment": 1448.0,
+        "median_reference": 1502.0,
+        "wilcoxon_p": 0.008227440893083842,
+        "n": 720
+      },
+      "latency_ms": {
+        "mean_treatment": 13680.5,
+        "mean_reference": 13599.654166666667,
+        "mean_diff": 80.84583333333333,
+        "median_treatment": 9248.0,
+        "median_reference": 9331.0,
+        "wilcoxon_p": 0.01616363016983314,
+        "n": 720
+      },
+      "visible_text_chars": {
+        "mean_treatment": 2.986111111111111,
+        "mean_reference": 7.904166666666667,
+        "mean_diff": -4.918055555555555,
+        "median_treatment": 0.0,
+        "median_reference": 0.0,
+        "wilcoxon_p": 0.00026835683579484645,
+        "n": 720
+      }
+    }
+  },
+  "exploratory": {
+    "P10_vs_P0": {
+      "contrast": "P10 vs P0",
+      "treatment": "P10",
+      "reference": "P0",
+      "models": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ],
+      "n_pairs": 720,
+      "n_questions": 240,
+      "stages": {
+        "P10": [
+          "m1"
+        ],
+        "P0": [
+          "m1"
+        ]
+      },
+      "cross_stage": false,
+      "acc_treatment": 93.05555555555554,
+      "acc_reference": 93.19444444444444,
+      "delta_pp": -0.1388888888888889,
+      "ci95_pp": [
+        -2.08333333333333,
+        1.8055555555555565
+      ],
+      "ci90_pp": [
+        -1.6666666666666718,
+        1.527777777777776
+      ],
+      "se_boot_pp": 0.9872876068245091,
+      "n10": 28,
+      "n01": 29,
+      "discordance_rate": 0.07916666666666666,
+      "p_mcnemar": 1.0,
+      "paired_odds_ratio": 0.9655172413793104,
+      "paired_odds_ratio_ci95": [
+        0.5535102420701596,
+        1.681699506925062
+      ],
+      "relative_error_reduction": -0.02040816326530774,
+      "rer_ci95": [
+        -0.3749999999999991,
+        0.2295081967213119
+      ],
+      "equivalent_within_margin": true,
+      "mde_pp_bootstrap": 2.765970365305673,
+      "mde_pp_independent_pairs": 2.937708965702056,
+      "per_model": {
+        "haiku": {
+          "n": 240,
+          "acc_treatment": 88.33333333333333,
+          "acc_reference": 88.33333333333333,
+          "delta_pp": 0.0,
+          "n10": 15,
+          "n01": 15,
+          "p_mcnemar": 1.0
+        },
+        "sonnet": {
+          "n": 240,
+          "acc_treatment": 95.0,
+          "acc_reference": 94.58333333333333,
+          "delta_pp": 0.4166666666666667,
+          "n10": 8,
+          "n01": 7,
+          "p_mcnemar": 1.0
+        },
+        "opus": {
+          "n": 240,
+          "acc_treatment": 95.83333333333334,
+          "acc_reference": 96.66666666666667,
+          "delta_pp": -0.8333333333333334,
+          "n10": 5,
+          "n01": 7,
+          "p_mcnemar": 0.7744140625
+        }
+      },
+      "secondary_outcomes": {
+        "thinking_tokens": {
+          "mean_treatment": 2298.198611111111,
+          "mean_reference": 2370.3055555555557,
+          "mean_diff": -72.10694444444445,
+          "median_treatment": 1290.5,
+          "median_reference": 1312.0,
+          "wilcoxon_p": 0.4953610631547981,
+          "n": 720
+        },
+        "output_tokens": {
+          "mean_treatment": 2442.538888888889,
+          "mean_reference": 2532.3069444444445,
+          "mean_diff": -89.76805555555555,
+          "median_treatment": 1463.0,
+          "median_reference": 1502.0,
+          "wilcoxon_p": 0.022300480476702515,
+          "n": 720
+        }
+      },
+      "p_bh": 1.0,
+      "classification": "practical equivalence"
+    },
+    "P9_vs_P1": {
+      "contrast": "P9 vs P1",
+      "treatment": "P9",
+      "reference": "P1",
+      "models": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ],
+      "n_pairs": 720,
+      "n_questions": 240,
+      "stages": {
+        "P9": [
+          "m2"
+        ],
+        "P1": [
+          "m1"
+        ]
+      },
+      "cross_stage": true,
+      "acc_treatment": 92.5,
+      "acc_reference": 93.8888888888889,
+      "delta_pp": -1.3888888888888888,
+      "ci95_pp": [
+        -3.6111111111111094,
+        0.833333333333334
+      ],
+      "ci90_pp": [
+        -3.2013888888888893,
+        0.5555555555555498
+      ],
+      "se_boot_pp": 1.1226949476310164,
+      "n10": 27,
+      "n01": 37,
+      "discordance_rate": 0.08888888888888889,
+      "p_mcnemar": 0.26043547657665356,
+      "paired_odds_ratio": 0.7297297297297297,
+      "paired_odds_ratio_ci95": [
+        0.4273088844391097,
+        1.2313527942045543
+      ],
+      "relative_error_reduction": -0.22727272727272949,
+      "rer_ci95": [
+        -0.7369395711500999,
+        0.11111111111111062
+      ],
+      "equivalent_within_margin": false,
+      "mde_pp_bootstrap": 3.145325569733169,
+      "mde_pp_independent_pairs": 3.112872464569965,
+      "per_model": {
+        "haiku": {
+          "n": 240,
+          "acc_treatment": 87.08333333333333,
+          "acc_reference": 90.41666666666667,
+          "delta_pp": -3.3333333333333335,
+          "n10": 10,
+          "n01": 18,
+          "p_mcnemar": 0.1849333420395851
+        },
+        "sonnet": {
+          "n": 240,
+          "acc_treatment": 91.66666666666666,
+          "acc_reference": 95.41666666666667,
+          "delta_pp": -3.75,
+          "n10": 8,
+          "n01": 17,
+          "p_mcnemar": 0.10775214433670044
+        },
+        "opus": {
+          "n": 240,
+          "acc_treatment": 98.75,
+          "acc_reference": 95.83333333333334,
+          "delta_pp": 2.9166666666666665,
+          "n10": 9,
+          "n01": 2,
+          "p_mcnemar": 0.0654296875
+        }
+      },
+      "secondary_outcomes": {
+        "thinking_tokens": {
+          "mean_treatment": 2719.563888888889,
+          "mean_reference": 2640.7930555555554,
+          "mean_diff": 78.77083333333333,
+          "median_treatment": 1302.0,
+          "median_reference": 1441.5,
+          "wilcoxon_p": 4.532664640245709e-16,
+          "n": 720
+        },
+        "output_tokens": {
+          "mean_treatment": 2921.0402777777776,
+          "mean_reference": 2801.195833333333,
+          "mean_diff": 119.84444444444445,
+          "median_treatment": 1570.0,
+          "median_reference": 1659.5,
+          "wilcoxon_p": 7.74773108191533e-06,
+          "n": 720
+        }
+      },
+      "p_bh": 0.3472473021022047,
+      "classification": "inconclusive"
+    },
+    "P9_vs_P8": {
+      "contrast": "P9 vs P8",
+      "treatment": "P9",
+      "reference": "P8",
+      "models": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ],
+      "n_pairs": 720,
+      "n_questions": 240,
+      "stages": {
+        "P9": [
+          "m2"
+        ],
+        "P8": [
+          "m2"
+        ]
+      },
+      "cross_stage": false,
+      "acc_treatment": 92.5,
+      "acc_reference": 94.02777777777779,
+      "delta_pp": -1.5277777777777777,
+      "ci95_pp": [
+        -3.6111111111111094,
+        0.5555555555555536
+      ],
+      "ci90_pp": [
+        -3.1944444444444478,
+        0.13888888888889211
+      ],
+      "se_boot_pp": 1.037160306919326,
+      "n10": 23,
+      "n01": 34,
+      "discordance_rate": 0.07916666666666666,
+      "p_mcnemar": 0.18485048241641844,
+      "paired_odds_ratio": 0.6764705882352942,
+      "paired_odds_ratio_ci95": [
+        0.38047703694056895,
+        1.1823892468854322
+      ],
+      "relative_error_reduction": -0.25581395348837377,
+      "rer_ci95": [
+        -0.7000000000000026,
+        0.07692307692307657
+      ],
+      "equivalent_within_margin": false,
+      "mde_pp_bootstrap": 2.9056929846786934,
+      "mde_pp_independent_pairs": 2.937708965702056,
+      "per_model": {
+        "haiku": {
+          "n": 240,
+          "acc_treatment": 87.08333333333333,
+          "acc_reference": 90.41666666666667,
+          "delta_pp": -3.3333333333333335,
+          "n10": 10,
+          "n01": 18,
+          "p_mcnemar": 0.1849333420395851
+        },
+        "sonnet": {
+          "n": 240,
+          "acc_treatment": 91.66666666666666,
+          "acc_reference": 95.41666666666667,
+          "delta_pp": -3.75,
+          "n10": 5,
+          "n01": 14,
+          "p_mcnemar": 0.063568115234375
+        },
+        "opus": {
+          "n": 240,
+          "acc_treatment": 98.75,
+          "acc_reference": 96.25,
+          "delta_pp": 2.5,
+          "n10": 8,
+          "n01": 2,
+          "p_mcnemar": 0.109375
+        }
+      },
+      "secondary_outcomes": {
+        "thinking_tokens": {
+          "mean_treatment": 2719.563888888889,
+          "mean_reference": 2683.0208333333335,
+          "mean_diff": 36.543055555555554,
+          "median_treatment": 1302.0,
+          "median_reference": 1437.0,
+          "wilcoxon_p": 1.0713674916727346e-22,
+          "n": 720
+        },
+        "output_tokens": {
+          "mean_treatment": 2921.0402777777776,
+          "mean_reference": 2831.188888888889,
+          "mean_diff": 89.85138888888889,
+          "median_treatment": 1570.0,
+          "median_reference": 1655.5,
+          "wilcoxon_p": 6.9769443808754286e-09,
+          "n": 720
+        }
+      },
+      "p_bh": 0.3472473021022047,
+      "classification": "inconclusive"
+    },
+    "P10_vs_P0r": {
+      "contrast": "P10 vs P0r",
+      "treatment": "P10",
+      "reference": "P0r",
+      "models": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ],
+      "n_pairs": 720,
+      "n_questions": 240,
+      "stages": {
+        "P10": [
+          "m1"
+        ],
+        "P0r": [
+          "m2"
+        ]
+      },
+      "cross_stage": true,
+      "acc_treatment": 93.05555555555554,
+      "acc_reference": 94.30555555555556,
+      "delta_pp": -1.2500000000000002,
+      "ci95_pp": [
+        -3.055555555555556,
+        0.5555555555555574
+      ],
+      "ci90_pp": [
+        -2.777777777777779,
+        0.27777777777778045
+      ],
+      "se_boot_pp": 0.9346898208846535,
+      "n10": 20,
+      "n01": 29,
+      "discordance_rate": 0.06805555555555555,
+      "p_mcnemar": 0.2528697301676033,
+      "paired_odds_ratio": 0.6896551724137931,
+      "paired_odds_ratio_ci95": [
+        0.3698012049494002,
+        1.2617813155202804
+      ],
+      "relative_error_reduction": -0.21951219512195377,
+      "rer_ci95": [
+        -0.653846153846155,
+        0.08932629870129918
+      ],
+      "equivalent_within_margin": true,
+      "mde_pp_bootstrap": 2.6186131857111032,
+      "mde_pp_independent_pairs": 2.7237634064987195,
+      "per_model": {
+        "haiku": {
+          "n": 240,
+          "acc_treatment": 88.33333333333333,
+          "acc_reference": 89.58333333333334,
+          "delta_pp": -1.25,
+          "n10": 10,
+          "n01": 13,
+          "p_mcnemar": 0.6776394844055176
+        },
+        "sonnet": {
+          "n": 240,
+          "acc_treatment": 95.0,
+          "acc_reference": 95.83333333333334,
+          "delta_pp": -0.8333333333333334,
+          "n10": 6,
+          "n01": 8,
+          "p_mcnemar": 0.79052734375
+        },
+        "opus": {
+          "n": 240,
+          "acc_treatment": 95.83333333333334,
+          "acc_reference": 97.5,
+          "delta_pp": -1.6666666666666667,
+          "n10": 4,
+          "n01": 8,
+          "p_mcnemar": 0.3876953125
+        }
+      },
+      "secondary_outcomes": {
+        "thinking_tokens": {
+          "mean_treatment": 2298.198611111111,
+          "mean_reference": 2354.277777777778,
+          "mean_diff": -56.079166666666666,
+          "median_treatment": 1290.5,
+          "median_reference": 1305.0,
+          "wilcoxon_p": 0.14075782260553538,
+          "n": 720
+        },
+        "output_tokens": {
+          "mean_treatment": 2442.538888888889,
+          "mean_reference": 2485.226388888889,
+          "mean_diff": -42.6875,
+          "median_treatment": 1463.0,
+          "median_reference": 1448.0,
+          "wilcoxon_p": 0.7654723328655617,
+          "n": 720
+        }
+      },
+      "p_bh": 0.3472473021022047,
+      "classification": "practical equivalence"
+    }
+  },
+  "dose_response": {},
+  "breakdowns": {
+    "category": [
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "category": "boolean",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "category": "code_reasoning",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "category": "combinatorics",
+        "correct": 75.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "category": "instruction_following",
+        "correct": 50.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "category": "logic",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "category": "number_theory",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "category": "probability",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "category": "sequence",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "category": "string",
+        "correct": 60.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "category": "structured_output",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "category": "boolean",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "category": "code_reasoning",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "category": "combinatorics",
+        "correct": 75.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "category": "instruction_following",
+        "correct": 55.00000000000001
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "category": "number_theory",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "category": "probability",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "category": "sequence",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "category": "string",
+        "correct": 60.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "category": "structured_output",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "category": "boolean",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "category": "code_reasoning",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "category": "combinatorics",
+        "correct": 75.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "category": "instruction_following",
+        "correct": 65.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "category": "logic",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "category": "number_theory",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "category": "probability",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "category": "sequence",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "category": "string",
+        "correct": 75.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "category": "structured_output",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "category": "boolean",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "category": "code_reasoning",
+        "correct": 85.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "category": "combinatorics",
+        "correct": 80.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "category": "instruction_following",
+        "correct": 55.00000000000001
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "category": "number_theory",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "category": "probability",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "category": "sequence",
+        "correct": 80.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "category": "string",
+        "correct": 80.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "category": "structured_output",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "category": "boolean",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "category": "code_reasoning",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "category": "combinatorics",
+        "correct": 80.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "category": "instruction_following",
+        "correct": 65.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "category": "number_theory",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "category": "probability",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "category": "sequence",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "category": "string",
+        "correct": 75.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "category": "structured_output",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "category": "boolean",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "category": "code_reasoning",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "category": "combinatorics",
+        "correct": 80.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "category": "instruction_following",
+        "correct": 45.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "category": "logic",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "category": "number_theory",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "category": "probability",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "category": "sequence",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "category": "string",
+        "correct": 65.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "category": "structured_output",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "category": "boolean",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "category": "code_reasoning",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "category": "combinatorics",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "category": "instruction_following",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "category": "number_theory",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "category": "probability",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "category": "sequence",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "category": "string",
+        "correct": 85.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "category": "structured_output",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "category": "arithmetic",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "category": "boolean",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "category": "code_reasoning",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "category": "combinatorics",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "category": "instruction_following",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "category": "number_theory",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "category": "probability",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "category": "sequence",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "category": "string",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "category": "structured_output",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "category": "arithmetic",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "category": "boolean",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "category": "code_reasoning",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "category": "combinatorics",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "category": "instruction_following",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "category": "number_theory",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "category": "probability",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "category": "sequence",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "category": "string",
+        "correct": 75.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "category": "structured_output",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "category": "boolean",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "category": "code_reasoning",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "category": "combinatorics",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "category": "instruction_following",
+        "correct": 85.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "category": "number_theory",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "category": "probability",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "category": "sequence",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "category": "string",
+        "correct": 80.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "category": "structured_output",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "category": "boolean",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "category": "code_reasoning",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "category": "combinatorics",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "category": "instruction_following",
+        "correct": 85.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "category": "number_theory",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "category": "probability",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "category": "sequence",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "category": "string",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "category": "structured_output",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "category": "boolean",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "category": "code_reasoning",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "category": "combinatorics",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "category": "instruction_following",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "category": "number_theory",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "category": "probability",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "category": "sequence",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "category": "string",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "category": "structured_output",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "category": "boolean",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "category": "code_reasoning",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "category": "combinatorics",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "category": "instruction_following",
+        "correct": 85.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "category": "number_theory",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "category": "probability",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "category": "sequence",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "category": "string",
+        "correct": 70.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "category": "structured_output",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "category": "boolean",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "category": "code_reasoning",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "category": "combinatorics",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "category": "instruction_following",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "category": "number_theory",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "category": "probability",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "category": "sequence",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "category": "string",
+        "correct": 70.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "category": "structured_output",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "category": "boolean",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "category": "code_reasoning",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "category": "combinatorics",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "category": "instruction_following",
+        "correct": 85.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "category": "number_theory",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "category": "probability",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "category": "sequence",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "category": "string",
+        "correct": 85.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "category": "structured_output",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "category": "boolean",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "category": "code_reasoning",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "category": "combinatorics",
+        "correct": 90.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "category": "instruction_following",
+        "correct": 80.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "category": "logic",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "category": "number_theory",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "category": "probability",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "category": "sequence",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "category": "string",
+        "correct": 80.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "category": "structured_output",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "category": "boolean",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "category": "code_reasoning",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "category": "combinatorics",
+        "correct": 85.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "category": "instruction_following",
+        "correct": 85.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "category": "number_theory",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "category": "probability",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "category": "sequence",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "category": "string",
+        "correct": 85.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "category": "structured_output",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "category": "algebra",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "category": "arithmetic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "category": "boolean",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "category": "code_reasoning",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "category": "combinatorics",
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "category": "instruction_following",
+        "correct": 70.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "category": "logic",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "category": "number_theory",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "category": "probability",
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "category": "sequence",
+        "correct": 85.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "category": "string",
+        "correct": 55.00000000000001
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "category": "structured_output",
+        "correct": 100.0
+      }
+    ],
+    "level": [
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "level": 1,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "level": 2,
+        "correct": 86.66666666666667
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "level": 3,
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0",
+        "level": 4,
+        "correct": 78.33333333333333
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "level": 1,
+        "correct": 95.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "level": 2,
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "level": 3,
+        "correct": 93.33333333333333
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P0r",
+        "level": 4,
+        "correct": 80.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "level": 1,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "level": 2,
+        "correct": 90.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "level": 3,
+        "correct": 95.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P1",
+        "level": 4,
+        "correct": 78.33333333333333
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "level": 1,
+        "correct": 96.66666666666667
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "level": 2,
+        "correct": 86.66666666666667
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "level": 3,
+        "correct": 88.33333333333333
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P10",
+        "level": 4,
+        "correct": 81.66666666666667
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "level": 1,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "level": 2,
+        "correct": 93.33333333333333
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "level": 3,
+        "correct": 91.66666666666666
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P8",
+        "level": 4,
+        "correct": 78.33333333333333
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "level": 1,
+        "correct": 95.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "level": 2,
+        "correct": 85.0
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "level": 3,
+        "correct": 88.33333333333333
+      },
+      {
+        "requested_model": "haiku",
+        "condition": "P9",
+        "level": 4,
+        "correct": 80.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "level": 1,
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "level": 2,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "level": 3,
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0",
+        "level": 4,
+        "correct": 93.33333333333333
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "level": 1,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "level": 2,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "level": 3,
+        "correct": 96.66666666666667
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P0r",
+        "level": 4,
+        "correct": 96.66666666666667
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "level": 1,
+        "correct": 96.66666666666667
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "level": 2,
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "level": 3,
+        "correct": 96.66666666666667
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P1",
+        "level": 4,
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "level": 1,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "level": 2,
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "level": 3,
+        "correct": 96.66666666666667
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P10",
+        "level": 4,
+        "correct": 93.33333333333333
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "level": 1,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "level": 2,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "level": 3,
+        "correct": 93.33333333333333
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P8",
+        "level": 4,
+        "correct": 95.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "level": 1,
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "level": 2,
+        "correct": 100.0
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "level": 3,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "opus",
+        "condition": "P9",
+        "level": 4,
+        "correct": 96.66666666666667
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "level": 1,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "level": 2,
+        "correct": 91.66666666666666
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "level": 3,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0",
+        "level": 4,
+        "correct": 90.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "level": 1,
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "level": 2,
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "level": 3,
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P0r",
+        "level": 4,
+        "correct": 93.33333333333333
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "level": 1,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "level": 2,
+        "correct": 88.33333333333333
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "level": 3,
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P1",
+        "level": 4,
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "level": 1,
+        "correct": 96.66666666666667
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "level": 2,
+        "correct": 93.33333333333333
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "level": 3,
+        "correct": 96.66666666666667
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P10",
+        "level": 4,
+        "correct": 93.33333333333333
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "level": 1,
+        "correct": 100.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "level": 2,
+        "correct": 88.33333333333333
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "level": 3,
+        "correct": 96.66666666666667
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P8",
+        "level": 4,
+        "correct": 96.66666666666667
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "level": 1,
+        "correct": 98.33333333333333
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "level": 2,
+        "correct": 83.33333333333334
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "level": 3,
+        "correct": 95.0
+      },
+      {
+        "requested_model": "sonnet",
+        "condition": "P9",
+        "level": 4,
+        "correct": 90.0
+      }
+    ]
+  },
+  "stratified_P1_vs_P0": {
+    "level": [
+      {
+        "level": "1",
+        "n_pairs": 180,
+        "delta_pp": -1.1111111111111112,
+        "ci95_pp": [
+          -3.8888888888888897,
+          1.6666666666666645
+        ],
+        "acc_P0": 98.88888888888887,
+        "acc_P1": 97.77777777777777,
+        "p_mcnemar": 0.6875
+      },
+      {
+        "level": "2",
+        "n_pairs": 180,
+        "delta_pp": -1.1111111111111112,
+        "ci95_pp": [
+          -6.111111111111112,
+          3.888888888888886
+        ],
+        "acc_P0": 92.22222222222221,
+        "acc_P1": 91.1111111111111,
+        "p_mcnemar": 0.8145294189453125
+      },
+      {
+        "level": "3",
+        "n_pairs": 180,
+        "delta_pp": 1.1111111111111114,
+        "ci95_pp": [
+          -3.333333333333336,
+          5.555555555555558
+        ],
+        "acc_P0": 94.44444444444444,
+        "acc_P1": 95.55555555555556,
+        "p_mcnemar": 0.79052734375
+      },
+      {
+        "level": "4",
+        "n_pairs": 180,
+        "delta_pp": 3.888888888888889,
+        "ci95_pp": [
+          -0.5555555555555574,
+          8.888888888888886
+        ],
+        "acc_P0": 87.22222222222221,
+        "acc_P1": 91.1111111111111,
+        "p_mcnemar": 0.21003961563110352
+      }
+    ],
+    "category": [
+      {
+        "category": "algebra",
+        "n_pairs": 60,
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          0.0,
+          0.0
+        ],
+        "acc_P0": 100.0,
+        "acc_P1": 100.0,
+        "p_mcnemar": 1.0
+      },
+      {
+        "category": "arithmetic",
+        "n_pairs": 60,
+        "delta_pp": -1.6666666666666667,
+        "ci95_pp": [
+          -5.000000000000001,
+          0.0
+        ],
+        "acc_P0": 100.0,
+        "acc_P1": 98.33333333333333,
+        "p_mcnemar": 1.0
+      },
+      {
+        "category": "boolean",
+        "n_pairs": 60,
+        "delta_pp": 3.3333333333333335,
+        "ci95_pp": [
+          -3.3333333333333326,
+          10.000000000000002
+        ],
+        "acc_P0": 95.0,
+        "acc_P1": 98.33333333333333,
+        "p_mcnemar": 0.625
+      },
+      {
+        "category": "code_reasoning",
+        "n_pairs": 60,
+        "delta_pp": -3.3333333333333335,
+        "ci95_pp": [
+          -8.333333333333332,
+          0.0
+        ],
+        "acc_P0": 100.0,
+        "acc_P1": 96.66666666666667,
+        "p_mcnemar": 0.5
+      },
+      {
+        "category": "combinatorics",
+        "n_pairs": 60,
+        "delta_pp": 3.3333333333333335,
+        "ci95_pp": [
+          -6.666666666666665,
+          11.666666666666668
+        ],
+        "acc_P0": 86.66666666666667,
+        "acc_P1": 90.0,
+        "p_mcnemar": 0.6875
+      },
+      {
+        "category": "instruction_following",
+        "n_pairs": 60,
+        "delta_pp": 6.666666666666667,
+        "ci95_pp": [
+          -5.000000000000001,
+          18.333333333333336
+        ],
+        "acc_P0": 75.0,
+        "acc_P1": 81.66666666666667,
+        "p_mcnemar": 0.3876953125
+      },
+      {
+        "category": "logic",
+        "n_pairs": 60,
+        "delta_pp": 1.6666666666666667,
+        "ci95_pp": [
+          -3.3333333333333326,
+          8.333333333333332
+        ],
+        "acc_P0": 96.66666666666667,
+        "acc_P1": 98.33333333333333,
+        "p_mcnemar": 1.0
+      },
+      {
+        "category": "number_theory",
+        "n_pairs": 60,
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          0.0,
+          0.0
+        ],
+        "acc_P0": 100.0,
+        "acc_P1": 100.0,
+        "p_mcnemar": 1.0
+      },
+      {
+        "category": "probability",
+        "n_pairs": 60,
+        "delta_pp": -3.3333333333333335,
+        "ci95_pp": [
+          -8.333333333333332,
+          0.0
+        ],
+        "acc_P0": 100.0,
+        "acc_P1": 96.66666666666667,
+        "p_mcnemar": 0.5
+      },
+      {
+        "category": "sequence",
+        "n_pairs": 60,
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -11.666666666666663,
+          9.999999999999998
+        ],
+        "acc_P0": 93.33333333333333,
+        "acc_P1": 93.33333333333333,
+        "p_mcnemar": 1.0
+      },
+      {
+        "category": "string",
+        "n_pairs": 60,
+        "delta_pp": 6.666666666666667,
+        "ci95_pp": [
+          -5.000000000000003,
+          20.0
+        ],
+        "acc_P0": 71.66666666666667,
+        "acc_P1": 78.33333333333333,
+        "p_mcnemar": 0.5034446716308594
+      },
+      {
+        "category": "structured_output",
+        "n_pairs": 60,
+        "delta_pp": -5.000000000000001,
+        "ci95_pp": [
+          -13.333333333333334,
+          0.0
+        ],
+        "acc_P0": 100.0,
+        "acc_P1": 95.0,
+        "p_mcnemar": 0.25
+      }
+    ]
+  }
+}
