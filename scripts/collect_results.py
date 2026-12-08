@@ -3,6 +3,7 @@
 
     python scripts/collect_results.py pilot
     python scripts/collect_results.py main
+    python scripts/collect_results.py m1 --transcripts /path/to/workflows
 
 Sources (written by the Claude Code harness as each subagent finishes):
   ~/.claude/projects/<project>/<session>/subagents/workflows/<runId>/journal.jsonl
@@ -29,7 +30,10 @@ import sys
 from datetime import datetime
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+# Transcript location. Override with --transcripts DIR (a directory holding the workflow run
+# directories, i.e. the parent of wf_*) or the MNM_TRANSCRIPTS environment variable.
 PROJECT_GLOB = os.path.expanduser("~/.claude/projects/-home-user-makenomistake/*/subagents/workflows/*")
+REQUEST_MARK = "[Workflow harness — user request]"
 SUBMIT_TOOLS = {"StructuredOutput", "SubagentHandback"}
 FRAME_MARK = "The computed task text follows:\n"
 
@@ -56,6 +60,8 @@ def parse_agent(run_dir, agent_id):
     rows = [json.loads(l) for l in open(path)]
     first_ts, last_ts = None, None
     task_text = None
+    pre_task_turns = []  # user turns the harness placed before the task turn (not in the plan)
+    seen_assistant = False
     msgs = {}  # message id -> latest assistant row (usage is identical across a message's rows)
     contents = {}  # message id -> all content blocks; the harness writes one row per block
     order = []
@@ -63,9 +69,16 @@ def parse_agent(run_dir, agent_id):
         t = r.get("timestamp")
         if t and first_ts is None:
             first_ts = t
-        if r.get("type") == "user" and task_text is None:
-            task_text = delivered_task_text(r.get("message", {}).get("content"))
+        if r.get("type") == "user" and task_text is None and not seen_assistant:
+            content = r.get("message", {}).get("content")
+            task_text = delivered_task_text(content)
+            if task_text is None:
+                if isinstance(content, list):
+                    content = "".join(c.get("text", "") for c in content if isinstance(c, dict))
+                if isinstance(content, str) and content:
+                    pre_task_turns.append(content)
         if r.get("type") == "assistant":
+            seen_assistant = True
             m = r["message"]
             mid = m.get("id") or r.get("requestId") or r.get("uuid")
             if mid not in msgs:
@@ -129,6 +142,7 @@ def parse_agent(run_dir, agent_id):
                 efforts=sorted(set(filter(None, efforts))),
                 service_tiers=sorted(set(filter(None, tiers))),
                 usage_iteration_types=sorted(set(filter(None, iter_types))),
+                pre_task_turns=pre_task_turns,
                 cli_versions=versions,
                 n_api_responses=len(order) - sum(1 for mid in order
                                                  if msgs[mid]["message"].get("model") == "<synthetic>"),
@@ -139,7 +153,15 @@ def parse_agent(run_dir, agent_id):
 
 
 def main():
-    plan = sys.argv[1]
+    global PROJECT_GLOB
+    args = sys.argv[1:]
+    if "--transcripts" in args:
+        i = args.index("--transcripts")
+        PROJECT_GLOB = os.path.join(os.path.expanduser(args[i + 1]), "*")
+        del args[i:i + 2]
+    elif os.environ.get("MNM_TRANSCRIPTS"):
+        PROJECT_GLOB = os.path.join(os.path.expanduser(os.environ["MNM_TRANSCRIPTS"]), "*")
+    plan = args[0]
     jobs = [json.loads(l) for l in (ROOT / "results" / "plans" / f"{plan}.jsonl").open()]
     by_id = {j["job_id"]: j for j in jobs}
     attempts = {}
@@ -182,6 +204,16 @@ def main():
                 prompt=j["prompt"],
                 prompt_sha256=hashlib.sha256(j["prompt"].encode()).hexdigest(),
                 prompt_delivered_match=(delivered == j["prompt"]) if delivered is not None else None,
+                # The plan specifies a single user turn (the framed task). Some harness versions
+                # first relay the user request that triggered the workflow run; record it.
+                n_pre_task_turns=len(use.get("pre_task_turns") or []),
+                relayed_user_request=next(
+                    ("\n".join(l[2:] if l.startswith("  ") else l
+                               for l in t.split(":\n", 1)[1].split("\n")).strip()
+                     for t in (use.get("pre_task_turns") or []) if t.startswith(REQUEST_MARK)
+                     and ":\n" in t), None),
+                context_matches_plan=(delivered == j["prompt"] and not use.get("pre_task_turns"))
+                if delivered is not None else None,
                 response_blocks=use.get("response_blocks"), submitted_answer=answer,
                 tool_calls=use.get("tool_calls"), invocation_id=use.get("agent_id"),
                 batch_id=use.get("run_id"), started_at=use.get("started_at"),

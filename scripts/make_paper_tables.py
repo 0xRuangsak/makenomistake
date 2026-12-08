@@ -257,6 +257,218 @@ def integrity():
     write("integrity", "\n".join(L) + "\n")
 
 
+# ------------------------------------------------------------------ post hoc (peer review)
+RV_PATH = ROOT / "results" / "processed" / "revision_analyses.json"
+RV = json.loads(RV_PATH.read_text()) if RV_PATH.exists() else None
+
+
+def tex_int(n):
+    return f"{int(n):,}".replace(",", "{,}")
+
+
+def revision_macros():
+    R = RV
+    m = {}
+    mde = R["mde"]
+    for mod, t in MODEL_TEX.items():
+        m[f"MDE{t}"] = f"{mde[mod]['mde80_pp']:.1f}"
+    m["PowerEquiv"] = f"{100 * mde['pooled']['power_equivalence_at_true_0']:.0f}"
+    for k, t in [("H1", "One"), ("H2", "Two"), ("H3a", "Threea"), ("H3b", "Threeb"), ("H4", "Four")]:
+        m[f"Tost{t}"] = p_fmt(R["tost"][k]["p_tost"])
+        if "p_tost_holm" in R["tost"][k]:
+            m[f"Tost{t}Holm"] = p_fmt(R["tost"][k]["p_tost_holm"])
+    d = R["drift_corrected"]
+    for key, t in [("H3b_drift_corrected", "DriftThreeb"), ("P9vsP1_drift_corrected", "DriftNineOne"),
+                   ("P9vsP1_raw", "RawNineOne")]:
+        m[t] = f"{d[key]['estimate_pp']:+.1f}"
+        m[t + "Lo"] = f"{d[key]['ci90_pp'][0]:+.1f}"
+        m[t + "Hi"] = f"{d[key]['ci90_pp'][1]:+.1f}"
+    sw = R["same_window"]["H4"]
+    m.update({"SWFour": f"{sw['estimate_pp']:+.1f}", "SWFourLo": f"{sw['ci90_pp'][0]:+.1f}",
+              "SWFourHi": f"{sw['ci90_pp'][1]:+.1f}", "SWFourp": p_fmt(sw["p_mcnemar"]),
+              "SWFourpairs": str(sw["n_pairs"]), "SWFourcounts": f"{sw['n10']}/{sw['n01']}"})
+    hb = R["H4_baseline_choice"]
+    for key, t in [("vs_P0 (M1 baseline)", "FourVsPzero"), ("vs_mean_P0_P0r", "FourVsMean")]:
+        m[t] = f"{hb[key]['estimate_pp']:+.1f}"
+        m[t + "Lo"] = f"{hb[key]['ci90_pp'][0]:+.1f}"
+        m[t + "Hi"] = f"{hb[key]['ci90_pp'][1]:+.1f}"
+    S = R["informative_subset"]
+    ep, ez, alt = S["error_prone_M2"], S["easy_M2"], S["error_prone_alt"]
+    h = ep["H1"]
+    m.update({"SubN": str(h["n_pairs"]), "SubQ": str(h["n_questions"]),
+              "SubHaiku": str(h["pairs_per_model"]["haiku"]), "SubSonnet": str(h["pairs_per_model"]["sonnet"]),
+              "SubOpus": str(h["pairs_per_model"]["opus"]),
+              "SubAccPzero": f"{h['acc_b']:.1f}", "SubAccPone": f"{h['acc_a']:.1f}",
+              "SubDelta": f"{h['estimate_pp']:+.1f}", "SubLo": f"{h['ci95_pp'][0]:+.1f}",
+              "SubHi": f"{h['ci95_pp'][1]:+.1f}", "SubCounts": f"{h['n10']}/{h['n01']}",
+              "SubP": p_fmt(h["p_mcnemar"]), "SubRer": f"{100 * h['relative_error_reduction']:.0f}",
+              "SubRerLo": f"{100 * h['rer_ci95'][0]:+.0f}", "SubRerHi": f"{100 * h['rer_ci95'][1]:+.0f}",
+              "SubTwoDelta": f"{ep['H2']['estimate_pp']:+.1f}", "SubTwoCounts": f"{ep['H2']['n10']}/{ep['H2']['n01']}",
+              "SubTwoP": p_fmt(ep["H2"]["p_mcnemar"]),
+              "SubPlacebo": f"{ep['placebo_P10_vs_P0']['estimate_pp']:+.1f}",
+              "SubPlaceboCounts": f"{ep['placebo_P10_vs_P0']['n10']}/{ep['placebo_P10_vs_P0']['n01']}",
+              "EasyN": str(ez["H1"]["n_pairs"]), "EasyDelta": f"{ez['H1']['estimate_pp']:+.1f}",
+              "EasyCounts": f"{ez['H1']['n10']}/{ez['H1']['n01']}",
+              "AltN": str(alt["H1"]["n_pairs"]), "AltDelta": f"{alt['H1']['estimate_pp']:+.1f}",
+              "AltCounts": f"{alt['H1']['n10']}/{alt['H1']['n01']}", "AltP": p_fmt(alt["H1"]["p_mcnemar"])})
+    it = S["interaction_error_prone_vs_easy"]
+    m.update({"SubInter": f"{it['H1']['difference_pp']:+.1f}", "SubInterP": p_fmt(it["H1"]["p_normal_approx"]),
+              "SubInterTwo": f"{it['H2']['difference_pp']:+.1f}", "SubInterTwoP": p_fmt(it["H2"]["p_normal_approx"]),
+              "SubInterPlacebo": f"{it['placebo_P10_vs_P0']['difference_pp']:+.1f}",
+              "SubInterPlaceboP": p_fmt(it["placebo_P10_vs_P0"]["p_normal_approx"])})
+    T = R["tokens"]
+    t10 = T["P1_vs_P0"]["pooled"]
+    m.update({"ThinkMedRel": f"{100 * (t10['thinking_median_pair_ratio'] - 1):.0f}",
+              "ThinkShare": f"{100 * t10['thinking_share_pairs_higher']:.0f}",
+              "ThinkShareTen": f"{100 * T['P10_vs_P0']['pooled']['thinking_share_pairs_higher']:.0f}",
+              "ThinkShareAA": f"{100 * T['P0r_vs_P0']['pooled']['thinking_share_pairs_higher']:.0f}",
+              "NonThinkPone": f"{t10['nonthinking_output_mean_a']:.0f}",
+              "NonThinkPzero": f"{t10['nonthinking_output_mean_b']:.0f}",
+              "NonThinkP": p_fmt(t10["nonthinking_output_wilcoxon_p"]),
+              "TotalTokensK": f"{t10['total_tokens_mean_b'] / 1000:.0f}",
+              "TotalRel": f"{100 * t10['total_tokens_rel_change']:+.1f}",
+              "VisShareP": f"{100 * t10['visible_share_a']:.0f}", "VisShareZ": f"{100 * t10['visible_share_b']:.0f}",
+              "VisP": p_fmt(t10["visible_chars_wilcoxon_p"]),
+              "ThinkEqualWeight": f"{100 * T['P1_vs_P0']['equal_weight_mean_rel_change']:.0f}"})
+    for mod, t in MODEL_TEX.items():
+        m[f"ThinkMed{t}"] = f"{100 * (T['P1_vs_P0'][mod]['thinking_median_pair_ratio'] - 1):.0f}"
+        m[f"ThinkVsPlacebo{t}"] = f"{100 * (T['P1_vs_P10'][mod]['thinking_ratio_of_means'] - 1):.0f}"
+        m[f"ThinkPlaceboRaw{t}"] = f"{100 * (T['P10_vs_P0'][mod]['thinking_ratio_of_means'] - 1):+.0f}"
+    for key, t in [("P8_vs_P0r", "Eight"), ("P9_vs_P0r", "Nine")]:
+        m[f"ThinkMedRel{t}"] = f"{100 * (T[key]['pooled']['thinking_median_pair_ratio'] - 1):.0f}"
+        m[f"ThinkShare{t}"] = f"{100 * T[key]['pooled']['thinking_share_pairs_higher']:.0f}"
+        m[f"ThinkMean{t}"] = f"{100 * (T[key]['pooled']['thinking_ratio_of_means'] - 1):.0f}"
+    m["ThinkNineWp"] = p_fmt(T["P9_vs_P0r"]["pooled"]["thinking_wilcoxon_p"])
+    t9 = T["P9_vs_P0r"]["pooled"]
+    m.update({"VisNineShare": f"{100 * t9['visible_share_a']:.0f}", "VisNineShareRef": f"{100 * t9['visible_share_b']:.0f}",
+              "VisNineChars": f"{t9['visible_chars_mean_a']:.0f}", "VisNineCharsRef": f"{t9['visible_chars_mean_b']:.0f}",
+              "NonThinkNine": f"{t9['nonthinking_output_mean_a']:.0f}", "NonThinkNineRef": f"{t9['nonthinking_output_mean_b']:.0f}"})
+    dd = R["thinking_in_discordant_H1_pairs"]
+    m.update({"FixedThinkMean": f"{dd['fixed_by_P1']['mean_diff']:+,.0f}".replace(",", "{,}"),
+              "FixedThinkMed": f"{dd['fixed_by_P1']['median_diff']:+.0f}",
+              "BrokenThinkMean": f"{dd['broken_by_P1']['mean_diff']:+,.0f}".replace(",", "{,}").replace("-", "$-$"),
+              "BrokenThinkMed": f"{dd['broken_by_P1']['median_diff']:+.0f}"})
+    D = R["discordance"]
+    for key, t in [("P10_vs_P0", "DiscTenZero"), ("P1_vs_P10", "DiscOneTen"), ("P0r_vs_P0", "DiscAA")]:
+        m[t] = f"{100 * D[key]:.1f}"
+    E = R["structured_output_enforcement"]
+    days = sorted(E["by_day"])
+    m["EnfDayOne"] = f"{E['by_day'][days[0]]['n_two_or_more_api_responses']}/{tex_int(E['by_day'][days[0]]['n'])}"
+    m["EnfDayTwo"] = f"{E['by_day'][days[1]]['n_two_or_more_api_responses']}/{tex_int(E['by_day'][days[1]]['n'])}"
+    m["EnfFisherP"] = "$<$0.001" if E["fisher_p_day1_vs_day2"] < 0.001 else f"{E['fisher_p_day1_vs_day2']:.3f}"
+    m["EnfPzero"] = str(E["P0_vs_P0r_paired"]["P0"])
+    m["EnfPzeror"] = str(E["P0_vs_P0r_paired"]["P0r"])
+    m["EnfPairedP"] = p_fmt(E["P0_vs_P0r_paired"]["mcnemar_p"])
+    sv = R["same_harness_version"]
+    m.update({"SVAApairs": str(sv["AA"]["n_pairs"]), "SVAAcounts": f"{sv['AA']['n10']}/{sv['AA']['n01']}",
+              "SVThreebpairs": str(sv["H3b"]["n_pairs"]), "SVThreebcounts": f"{sv['H3b']['n10']}/{sv['H3b']['n01']}",
+              "SVOnepairs": str(sv["H1"]["n_pairs"]), "SVOne": f"{sv['H1']['estimate_pp']:+.1f}",
+              "SVOnecounts": f"{sv['H1']['n10']}/{sv['H1']['n01']}"})
+    m["StartSpread"] = f"{R['start_spread_within_question_stage_s']['median']:.0f}"
+    m["NretriedModel"] = str(len(R["jobs_with_two_model_reaching_attempts"]))
+    write("revision_macros", "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m.items()) + "\n")
+
+
+def subset_table():
+    S = RV["informative_subset"]
+    names = {"H1": "P1 vs.\\ P0", "H2": "P1 vs.\\ P10", "placebo_P10_vs_P0": "P10 vs.\\ P0"}
+    L = ["\\begin{tabular}{llrrrrlrr}", "\\toprule",
+         "Subset & Contrast & Pairs & Acc.\\ ref. & Acc.\\ treat. & $\\Delta$ (pp) & 95\\% CI & $n_{10}/n_{01}$ & $p$ \\\\",
+         "\\midrule"]
+    for sub, lab in [("error_prone_M2", "Error-prone$^a$"), ("easy_M2", "Other$^a$")]:
+        for k, nm in names.items():
+            v = S[sub][k]
+            L.append(f"{lab} & {nm} & {v['n_pairs']} & {v['acc_b']:.1f} & {v['acc_a']:.1f} & "
+                     f"{v['estimate_pp']:+.1f} & {ci(v['ci95_pp'])} & {v['n10']}/{v['n01']} & {p_fmt(v['p_mcnemar'])} \\\\")
+            lab = ""
+        L.append("\\midrule")
+    v = S["error_prone_alt"]["H1"]
+    L.append(f"Error-prone$^b$ & P1 vs.\\ P0 & {v['n_pairs']} & {v['acc_b']:.1f} & {v['acc_a']:.1f} & "
+             f"{v['estimate_pp']:+.1f} & {ci(v['ci95_pp'])} & {v['n10']}/{v['n01']} & {p_fmt(v['p_mcnemar'])} \\\\")
+    L += ["\\bottomrule", "\\end{tabular}"]
+    write("subset_table", "\n".join(L) + "\n")
+
+
+def sensitivity_table():
+    R = RV
+    L = ["\\begin{tabular}{llrrlll}", "\\toprule",
+         "Analysis & Contrast & Pairs & $\\Delta$ (pp) & 90\\% CI & $p$ & Result \\\\", "\\midrule",
+         "\\multicolumn{7}{l}{\\emph{Same collection window only}} \\\\"]
+    for k, nm in [("H1", "P1 vs.\\ P0"), ("H2", "P1 vs.\\ P10"), ("H3a", "P8 vs.\\ P0r"), ("H4", "P9 vs.\\ P0r")]:
+        v = R["same_window"][k]
+        L.append(f"\\quad {k} & {nm} & {v['n_pairs']} & {v['estimate_pp']:+.1f} & {ci(v['ci90_pp'])} & "
+                 f"{p_fmt(v['p_mcnemar'])} & {cls(v['classification'])} \\\\")
+    L += ["\\midrule", "\\multicolumn{7}{l}{\\emph{Cross-stage contrasts corrected for drift (A/A)}} \\\\"]
+    for k, nm, lab in [("H3b_drift_corrected", "(P8$-$P0r)$-$(P1$-$P0)", "H3b"),
+                       ("P9vsP1_drift_corrected", "(P9$-$P0r)$-$(P1$-$P0)", "P9 vs.\\ P1")]:
+        v = R["drift_corrected"][k]
+        L.append(f"\\quad {lab} & {nm} & 720 & {v['estimate_pp']:+.1f} & {ci(v['ci90_pp'])} & "
+                 f"{p_fmt(v['p_normal_approx'])}$^c$ & {cls(v['classification'])} \\\\")
+    L += ["\\midrule", "\\multicolumn{7}{l}{\\emph{H4 against each baseline}} \\\\"]
+    reg = A["secondary"]["H4"]
+    L.append(f"\\quad H4 & P9 vs.\\ P0r (as registered) & {reg['n_pairs']} & {reg['delta_pp']:+.1f} & "
+             f"{ci(reg['ci90_pp'])} & {p_fmt(reg['p_mcnemar'])} & {cls(reg['classification'])} \\\\")
+    sens = A["secondary_sensitivity_vs_M1_P0"]["H4"]
+    v = R["H4_baseline_choice"]["vs_P0 (M1 baseline)"]
+    L.append(f"\\quad H4 & P9 vs.\\ P0$^\\dagger$ & {sens['n_pairs']} & {sens['delta_pp']:+.1f} & "
+             f"{ci(v['ci90_pp'])} & {p_fmt(sens['p_mcnemar'])} & {cls(v['classification'])} \\\\")
+    v = R["H4_baseline_choice"]["vs_mean_P0_P0r"]
+    L.append(f"\\quad H4 & P9 vs.\\ mean(P0, P0r) & 720 & {v['estimate_pp']:+.1f} & {ci(v['ci90_pp'])} & "
+             f"{p_fmt(v['p_normal_approx'])}$^c$ & {cls(v['classification'])} \\\\")
+    L += ["\\bottomrule", "\\end{tabular}"]
+    write("sensitivity_table", "\n".join(L) + "\n")
+
+
+def token_table():
+    T = RV["tokens"]
+    L = ["\\begin{tabular}{lrrrrrrr}", "\\toprule",
+         " & \\multicolumn{4}{c}{Thinking tokens} & \\multicolumn{2}{c}{Other output tokens} & Total \\\\",
+         "\\cmidrule(lr){2-5}\\cmidrule(lr){6-7}",
+         "Contrast & Mean & Median pair & Pairs up & Wilcoxon $p$ & Treat. & Ref. & tokens \\\\", "\\midrule"]
+    for key in ["P1_vs_P0", "P1_vs_P10", "P10_vs_P0", "P8_vs_P0r", "P9_vs_P0r", "P0r_vs_P0"]:
+        v = T[key]["pooled"]
+        a, b = key.split("_vs_")
+        cs = "$^\\dagger$" if key == "P0r_vs_P0" else ""
+        L.append(f"{a} vs.\\ {b}{cs} & {100 * (v['thinking_ratio_of_means'] - 1):+.0f}\\% & "
+                 f"{100 * (v['thinking_median_pair_ratio'] - 1):+.1f}\\% & {100 * v['thinking_share_pairs_higher']:.0f}\\% & "
+                 f"{p_fmt(v['thinking_wilcoxon_p'])} & {v['nonthinking_output_mean_a']:.0f} & "
+                 f"{v['nonthinking_output_mean_b']:.0f} & {100 * v['total_tokens_rel_change']:+.1f}\\% \\\\")
+    L += ["\\bottomrule", "\\end{tabular}"]
+    write("token_table", "\n".join(L) + "\n")
+
+
+def env_table():
+    L = ["\\begin{tabular}{llrllllrr}", "\\toprule",
+         "Window & Started (UTC) & Responses & Conditions & CLI & Relayed turn & Tools (hash) & 2+ calls & Visible \\\\",
+         "\\midrule"]
+    for e in RV["environment_by_window"]:
+        tools = ", ".join(f"{n} ({h})" for n, h in zip(e["n_tools"], e["tools_hashes"]))
+        start = e["first_start"][5:16].replace("-", "/", 1)
+        L.append(f"{e['window']} & {start}--{e['last_start'][11:16]} & {tex_int(e['n'])} & "
+                 f"{', '.join(e['conditions'])} & {', '.join(e['cli_versions'])} & "
+                 f"{', '.join(e['relayed_user_request']).replace('(none)', '--')} & {tools} & "
+                 f"{100 * e['share_two_api_responses']:.1f}\\% & {100 * e['share_visible_text']:.0f}\\% \\\\")
+    L += ["\\bottomrule", "\\end{tabular}"]
+    write("env_table", "\n".join(L) + "\n")
+
+
+def error_table():
+    E = RV["error_taxonomy_all_conditions"]
+    C = RV["error_taxonomy_by_condition"]
+    cols = ["off by one", "other wrong answer", "no parseable answer"]
+    L = ["\\begin{tabular}{lrrrr}", "\\toprule",
+         "Family & Off by one & Other wrong & Unparseable & Total \\\\", "\\midrule"]
+    for fam, v in sorted(E.items(), key=lambda kv: -sum(kv[1].values())):
+        L.append(f"{fam.replace('_', ' ')} & " + " & ".join(str(v.get(c, 0)) for c in cols) +
+                 f" & {sum(v.values())} \\\\")
+    L.append("\\midrule")
+    for cond in sorted(C, key=cond_key):
+        v = C[cond]
+        L.append(f"Condition {cond} & " + " & ".join(str(v.get(c, 0)) for c in cols) + f" & {sum(v.values())} \\\\")
+    L += ["\\bottomrule", "\\end{tabular}"]
+    write("error_table", "\n".join(L) + "\n")
+
+
 if __name__ == "__main__":
     macros()
     accuracy_table()
@@ -264,4 +476,11 @@ if __name__ == "__main__":
     per_model_table()
     level_table()
     integrity()
+    if RV:
+        revision_macros()
+        subset_table()
+        sensitivity_table()
+        token_table()
+        env_table()
+        error_table()
     print("wrote", sorted(p.name for p in GEN.glob("*.tex")))

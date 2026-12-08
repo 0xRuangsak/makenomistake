@@ -37,7 +37,7 @@ def wide(df):
     d = df[df.completed == 1]
     cols = ["correct", "parse_ok", "thinking_tokens", "output_tokens", "input_tokens",
             "cache_creation_input_tokens", "cache_read_input_tokens", "visible_text_chars",
-            "latency_ms", "n_api_responses", "window"]
+            "latency_ms", "n_api_responses", "window", "cli_version"]
     w = d.pivot_table(index=["requested_model", "question_id"], columns="condition",
                       values=[c for c in cols if c in d], aggfunc="first")
     w.columns = [f"{a}_{b}" for a, b in w.columns]
@@ -233,6 +233,16 @@ def main():
         est, boots = linear_contrast(W, w, rng)
         h4[key] = summarise(est, boots)
     R["H4_baseline_choice"] = h4
+    # same harness version (CLI version and conversation context identical within a pair)
+    samev = {}
+    for key, (a, b) in {"H1": ("P1", "P0"), "H2": ("P1", "P10"), "H3a": ("P8", "P0r"),
+                        "H4": ("P9", "P0r"), "AA": ("P0r", "P0"), "H3b": ("P8", "P1"),
+                        "P9_vs_P1": ("P9", "P1"), "P10_vs_P0r": ("P10", "P0r")}.items():
+        m = (W[f"cli_version_{a}"] == W[f"cli_version_{b}"]).values
+        r, _ = paired_summary(W, a, b, rng, mask=m)
+        samev[key] = {k: r[k] for k in ("n_pairs", "pairs_per_model", "acc_a", "acc_b", "n10", "n01",
+                                        "p_mcnemar", "estimate_pp", "ci95_pp", "ci90_pp")}
+    R["same_harness_version"] = samev
 
     # ------------------------------------------------ 5. informative subset, selected on M2 only
     hard_m2 = ~(W.correct_P0r.astype(bool) & W.correct_P8.astype(bool) & W.correct_P9.astype(bool))
@@ -360,6 +370,7 @@ def main():
                               for m, s in g.groupby("requested_model")},
             "share_two_api_responses": float((g.n_api_responses >= 2).mean()),
             "share_visible_text": float((g.visible_text_chars > 0).mean()),
+            "relayed_user_request": sorted(g.relayed_user_request.fillna("(none)").unique()),
             "iteration_types": sorted(g.iteration_types.unique())})
     R["environment_by_window"] = env
     d["day"] = d.started_at.str[:10]

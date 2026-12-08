@@ -4,6 +4,8 @@
     python scripts/grade_responses.py pilot
     python scripts/grade_responses.py m1      # one stage
     python scripts/grade_responses.py main    # combine graded stage files
+    python scripts/grade_responses.py m1 --parse-only   # integrity check during collection:
+                                                         # writes no correctness column
 
 Reads results/raw/<plan>.jsonl and datasets/*.jsonl; writes
 results/processed/graded_<plan>.csv (one row per job) using the preregistered
@@ -27,7 +29,8 @@ FIELDS = ["job_id", "plan", "seq", "chunk", "question_id", "category", "level",
           "visible_text_chars", "input_tokens", "cache_creation_input_tokens",
           "cache_read_input_tokens", "output_tokens", "thinking_tokens", "latency_ms",
           "n_api_responses", "invocation_id", "batch_id", "started_at", "finished_at",
-          "system_hash", "tools_hash", "is_using_overage", "service_tiers", "n_attempts"]
+          "system_hash", "tools_hash", "is_using_overage", "service_tiers", "n_attempts",
+          "cli_version", "relayed_user_request", "context_matches_plan"]
 
 
 STAGES = ["m1", "m2", "m3", "m4"]
@@ -51,7 +54,8 @@ def combine_main():
 
 
 def main():
-    plan = sys.argv[1]
+    parse_only = "--parse-only" in sys.argv
+    plan = [a for a in sys.argv[1:] if not a.startswith("--")][0]
     if plan == "main":
         return combine_main()
     key = {}
@@ -97,11 +101,19 @@ def main():
             system_hash=r.get("system_hash"), tools_hash=r.get("tools_hash"),
             is_using_overage=r.get("is_using_overage"),
             service_tiers="|".join(r.get("service_tiers") or []),
-            n_attempts=r.get("n_attempts")))
-    out = ROOT / "results" / "processed" / f"graded_{plan}.csv"
+            n_attempts=r.get("n_attempts"),
+            cli_version="|".join(r.get("cli_versions") or []) or None,
+            relayed_user_request=r.get("relayed_user_request"),
+            context_matches_plan=r.get("context_matches_plan")))
+    fields = FIELDS
+    if parse_only:
+        fields = [f for f in FIELDS if f != "correct"]
+        for row in rows:
+            row.pop("correct")
+    out = ROOT / "results" / "processed" / f"{'parsed' if parse_only else 'graded'}_{plan}.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
+        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     done = [r for r in rows if r["completed"]]
