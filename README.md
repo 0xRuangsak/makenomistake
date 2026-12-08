@@ -1,6 +1,8 @@
 # makenomistake
 
-**Make No Mistakes: An Empirical Investigation of the Most Optimistic Prompt in Large Language Models**
+**Does Make No Mistakes Really Work?**
+
+Ruangsak Patomwong (contact@ruangsak.dev). The experiment, code and draft were produced with Claude Code; see the paper's "Use of AI" section.
 
 A preregistered, paired, placebo-controlled experiment. It tests whether appending
 "Make no mistakes." to a prompt changes how accurately three Claude models answer
@@ -103,6 +105,8 @@ python scripts/generate_figures.py main
 ```bash
 python scripts/make_paper_tables.py
 ```
+
+The paper uses the ACM `acmart` class (`sigconf,nonacm`). If your TeX Live lacks it, install it in user mode, e.g. `tlmgr --usermode install acmart libertine newtx inconsolata`.
 
 ```bash
 cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
