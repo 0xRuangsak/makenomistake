@@ -1,46 +1,41 @@
-\documentclass[11pt]{article}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb}
+\documentclass[sigconf,nonacm]{acmart}
+\citestyle{acmauthoryear}
+\settopmatter{printfolios=true}
+
 \usepackage{booktabs}
 \usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage{caption}
-\usepackage{subcaption}
 \usepackage{enumitem}
 \usepackage{microtype}
-\usepackage[numbers,sort&compress]{natbib}
-\usepackage[hidelinks]{hyperref}
-\usepackage{url}
 \graphicspath{{../figures/}}
 \newcommand{\phrase}{``Make no mistakes.''}
 \newcommand{\pp}{\,pp}
 \input{generated/macros}
 \input{generated/revision_macros}
 
-\title{Make No Mistakes: An Empirical Investigation of the\\Most Optimistic Prompt in Large Language Models}
-\author{Research conducted autonomously by Claude Code (an AI system)\\on behalf of the repository owner\\
-\small See Section~\ref{sec:ai} for the full AI-assistance disclosure.}
-\date{December 2026}
-
+\emergencystretch=1.5em
 \begin{document}
-\maketitle
+\title{Does Make No Mistakes Really Work?}
+\author{Ruangsak Patomwong}
+\email{contact@ruangsak.dev}
+
 \input{sections/abstract}
+\keywords{prompt engineering, large language models, Claude, preregistration, equivalence testing, placebo control}
+\maketitle
+
 \input{sections/introduction}
 \input{sections/related_work}
-\input{sections/methods}
+\input{sections/method}
 \input{sections/results}
 \input{sections/discussion}
-\input{sections/limitations}
-\input{sections/conclusion}
 \input{sections/ai_disclosure}
 
-\bibliographystyle{plainnat}
+\bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
 
 \appendix
-\sloppy
+\input{sections/appendix_bench}
+\input{sections/app_method}
+\input{sections/app_results}
+\input{sections/app_limitations}
 \input{sections/appendix}
 \end{document}

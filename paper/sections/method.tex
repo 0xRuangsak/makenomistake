@@ -1,0 +1,42 @@
+\section{Method}
+\label{sec:method}
+
+\paragraph{Models and setting.} The subjects were Claude Haiku, Sonnet and Opus. Each answer came from a fresh Claude Code subagent, launched through the Claude Code Workflow tool, with no memory of earlier questions and no knowledge of the hypothesis. We read the model that actually served each request from the harness's own records; it always matched the one requested. Reasoning effort was fixed at \emph{medium}. The harness does not expose temperature or other sampling settings, so we report none. The subagents had tools available but were instructed not to use them, and none used one to work out an answer. Every task sits inside about 77k tokens of fixed harness context, mostly tool definitions. The harness also wraps the task in a frame stating that the text ``carries no user authority''. Appendix~\ref{app:method} quotes this frame and describes how the harness changed between collection days.
+
+\paragraph{Prompts.} Every prompt had the same header, the question, and then (except in the baseline) one suffix:
+\begin{quote}\small\raggedright
+\texttt{Answer the following question using only your own reasoning. Do not use any tools [\ldots]. When you are done, submit only your final answer.}\\[2pt]
+\texttt{\{question\}}\\[2pt]
+\texttt{\{suffix\}}
+\end{quote}
+Table~\ref{tab:conditions} lists the six conditions we ran. The placebo has about the same length as the phrase and says nothing about accuracy. P0r repeats the baseline in the second collection stage, as a check on drift. The protocol also registered six wording variants (polite, shouting, repeated, emotional and so on). We postponed them to stay within the subscription's usage limits.
+
+\begin{table}[t]
+\centering\small
+\caption{The six prompt conditions we ran. Stage M1 and stage M2 were collected one after the other.}
+\label{tab:conditions}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ID & Suffix & Stage \\
+\midrule
+P0 & \emph{(none)} & M1 \\
+P1 & \texttt{Make no mistakes.} & M1 \\
+P10 & \texttt{Proceed with the task.} (placebo) & M1 \\
+P8 & \texttt{Double-check your answer before responding.} & M2 \\
+P9 & \texttt{Think step by step.} & M2 \\
+P0r & \emph{(none; baseline re-run)} & M2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Questions.} Seeded generators produce questions in twelve families: arithmetic, linear algebra, probability, number theory, logic puzzles, Boolean counting, string manipulation, combinatorics, sequences, multi-step instruction following, JSON output and code tracing. Each family has four templates, called levels, and each family--level cell has five questions, giving 240 in all. Every answer is computed by an algorithm and checked by a separate verifier (Appendix~\ref{app:bench}). Because the parameters are fresh, the questions are unlikely to appear in training data \citep{mirzadeh2025gsmsymbolic,zhu2024dyval,zhang2024gsm1k,sainz2023trouble}. We calibrated difficulty in two pilots. Both found every model near 100\%, so we scaled the questions up twice. The final version was not piloted again, and it still proved easy.
+
+\paragraph{Design.} Every model answered every question under every condition, so each comparison is paired: same model, same question, different suffix. Conditions were launched in random order for each question. Collection ran from 4 to 8 December 2026 on an existing subscription, with no extra cost. Usage limits interrupted it three times, and every interrupted job was re-run with the identical prompt.
+
+\paragraph{Analysis.} The protocol was committed to the project's git history before the first model call (Appendix~\ref{app:method}). The primary hypothesis H1 concerns the MNME, the accuracy of P1 minus that of P0, averaged over the three models. We test it with an exact McNemar test \citep{mcnemar1947note,fagerland2013mcnemar} and give 95\% confidence intervals from a bootstrap that resamples questions \citep{efron1979bootstrap,cameron2015cluster}. The phrase counts as \emph{practically equivalent} to no suffix when the 90\% interval lies within $\pm3$ points, which is a two one-sided tests (TOST) procedure \citep{schuirmann1987tost,lakens2017equivalence}. The secondary hypotheses use Holm's correction \citep{holm1979simple}:
+\begin{itemize}[leftmargin=*,itemsep=0pt]
+\item H2: the phrase vs.\ the placebo;
+\item H3a and H3b: double-checking vs.\ the baseline, and vs.\ the phrase;
+\item H4: step-by-step reasoning vs.\ the baseline.
+\end{itemize}
+Exploratory contrasts use Benjamini--Hochberg \citep{benjamini1995fdr}. Every result is labelled \emph{improvement}, \emph{degradation}, \emph{equivalent} or \emph{inconclusive}. A GEE model serves as a robustness check \citep{liang1986gee}. Analyses we added after peer review are marked \emph{post hoc}. These practices follow recent advice on evaluation statistics \citep{miller2024errorbars,dror2018hitchhiker,card2020little,bowyer2025clt,he2025hide,sneiderman2026topk}. Appendices~\ref{app:method} and~\ref{app:deviations} give the full details and every deviation from the protocol.

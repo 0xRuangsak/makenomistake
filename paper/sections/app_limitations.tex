@@ -1,5 +1,5 @@
-\section{Limitations: Mistakes We Know We Made}
-\label{sec:limits}
+\section{Full list of limitations}
+\label{app:limits}
 
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item \textbf{Subagents, not raw API calls.} Our subjects are Claude Code subagents, not bare API requests. Every prompt therefore sits inside about 77k tokens of fixed context: a short subagent system prompt, tool definitions, harness attachments and a frame stating that the task text, suffix included, ``carries no user authority''. We could not observe the sampling temperature, the content of the hidden reasoning, or any server-side inference parameter. The phrase could act differently in a bare API call, in a chat interface, in a system prompt, or whenever it comes from the user rather than from a script.

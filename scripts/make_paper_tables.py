@@ -245,15 +245,15 @@ def integrity():
                     f"{int(s.is_using_overage.astype(str).str.lower().eq('true').sum())}/"
                     f"{int(s.is_using_overage.astype(str).str.lower().isin(['true', 'false']).sum())} & "
                     f"{int(s.service_tiers.astype(str).eq('standard').sum()):,} \\\\".replace(",", "{,}"))
-    L = ["\\begin{table}[h]", "\\centering\\small",
+    L = ["\\begin{table*}[t]", "\\centering\\small",
          "\\caption{Integrity of the main-experiment invocations, read from the harness transcripts.}",
          "\\label{tab:integrity}",
-         "\\resizebox{\\linewidth}{!}{%", "\\begin{tabular}{lrlcrrrrr}", "\\toprule",
+         "{%", "\\begin{tabular}{lrlcrrrrr}", "\\toprule",
          "Model & Responses & Served model ID & Effort & Tool use & Parse fail & Prompt exact & Overage$^a$ & Std.\\ tier \\\\",
          "\\midrule", *rows, "\\bottomrule", "\\end{tabular}}",
          f"\\par\\smallskip\\footnotesize Invocations without a result after retries: {c['failed']}. "
          "$^a$Responses whose harness snapshot recorded \\texttt{isUsingOverage}=\\texttt{true}, out of those "
-         "for which the harness wrote a snapshot at all. Std.\\ tier: responses reporting the \\texttt{standard} service tier.", "\\end{table}"]
+         "for which the harness wrote a snapshot at all. Std.\\ tier: responses reporting the \\texttt{standard} service tier.", "\\end{table*}"]
     write("integrity", "\n".join(L) + "\n")
 
 
