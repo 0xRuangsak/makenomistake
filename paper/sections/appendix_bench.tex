@@ -1,0 +1,27 @@
+\section{Benchmark parameters (generator v3)}
+\label{app:bench}
+Table~\ref{tab:bench} summarises the v3 levels. Within a family, each level is a separate template. Levels were designed to increase the serial work, but they were not calibrated against each other, so level is not a common difficulty scale across families. The exact definitions are in \texttt{scripts/mnm/benchmarks.py}, and the frozen v1 and v2 generators used in the pilots are in \texttt{benchmarks\_v1.py} and \texttt{benchmarks\_v2.py}.
+\begin{table}[h]
+\centering\scriptsize
+\caption{Main-set (v3) difficulty levels; five questions per cell.}
+\label{tab:bench}
+\begin{tabular}{p{2.0cm}p{3.1cm}p{3.1cm}p{3.1cm}p{3.1cm}}
+\toprule
+Family & Level 1 & Level 2 & Level 3 & Level 4 \\
+\midrule
+Arithmetic & 18$\times$18-digit product & 24$\times$24 & 30$\times$30 & 36$\times$36 \\
+Algebra & 5$\times$5 system, coef.\ $\pm$9 & 5$\times$5, coef.\ $\pm$19 & 6$\times$6, coef.\ $\pm$9 & 6$\times$6, coef.\ $\pm$19 \\
+Probability & P(sum of 7 dice $=s$) & 8 dice & 7 marbles drawn from 3 colours & 10 dice \\
+Number theory & $\sigma(n)$, one 3-digit prime factor & $\varphi(n)$, two 3-digit primes & $a^e \bmod m$, $e\sim10^5$--$10^6$ & $\sigma(n)$, two 3-digit primes \\
+Logic & 8 people, one position & 9 people, one position & 9 people, full order & 10 people, full order \\
+Boolean & 7 vars, 16 ops (count models) & 8 vars, 20 ops & 8 vars, 26 ops & 8 vars, 32 ops \\
+String & reverse 60 chars & count a letter in 300 chars & Caesar+reverse+vowel caps, 48 chars & count a letter in 600 chars \\
+Combinatorics & grid paths avoiding 2 points & 4-divisor inclusion--exclusion & grid paths avoiding 3 points & partitions $p(n)$, $n\in[101,220]$ \\
+Sequence & linear recurrence to term 20--24 & digit-sum sequence to term 60--90 & LCG, 50 steps & LCG, 100 steps, $m\sim10^4$--$10^5$ \\
+Instruction foll. & 5-step pipeline, 30 words & 4-step pipeline, 40 words & 4-step pipeline, 50 words & 6-step pipeline, 60 words \\
+Structured (JSON) & 32 records & 44 records & 56 records & 70 records, with bonus \\
+Code tracing & recursion / Collatz trace & nested loops & list mutation, 30--60 steps & recursion depth 80--160 \\
+\bottomrule
+\end{tabular}
+\end{table}
+

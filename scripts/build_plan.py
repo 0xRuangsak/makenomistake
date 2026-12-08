@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Build a randomised invocation plan and the Workflow scripts that execute it.
+
+    python scripts/build_plan.py pilot
+    python scripts/build_plan.py m1     # main experiment stage M1 (likewise m2, m3, m4)
+
+Writes results/plans/<plan>.jsonl (one job per subject invocation, including the
+exact prompt) and workflows/<plan>/<plan>__<model>__cNN.js (Claude Code Workflow
+scripts that run each job in a fresh subagent and return only completion counts).
+Answer keys are never written to plans or scripts.
+
+Randomisation (protocol §6.2): per model, shuffle question order; within each
+question, shuffle that model's conditions; schedule consecutively. Chunks are cut
+on question boundaries so an interrupted chunk never splits a question's block.
+"""
+import hashlib
+import json
+import pathlib
+import random
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from mnm.conditions import ANSWER_SCHEMA, CONDITIONS, EFFORT, HEADER, build_prompt  # noqa: E402
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+PLANS = {
+    # plan: {model: (dataset, question filter, conditions, questions per chunk)}
+    "pilot": {
+        "haiku": [("pilot", lambda q: True, ["P0"]),
+                  ("pilot", lambda q: q["id"].endswith("-01"), ["P1"])],
+        "sonnet": [("pilot", lambda q: q["id"].endswith("-01"), ["P0"])],
+        "opus": [("pilot", lambda q: q["id"].endswith("-01"), ["P0"])],
+    },
+    "pilot2": {m: [("pilot2", lambda q: True, ["P0"])] for m in ("haiku", "sonnet", "opus")},
+    # Main experiment, staged by priority (protocol amendment A1). Each stage is its own plan.
+    "m1": {m: [("main", lambda q: True, ["P0", "P1", "P10"])] for m in ("haiku", "sonnet", "opus")},
+    "m2": {m: [("main", lambda q: True, ["P8", "P9", "P0r"])] for m in ("haiku", "sonnet", "opus")},
+    "m3": {"haiku": [("main", lambda q: True, ["P2", "P3", "P4", "P5", "P6", "P7", "P11"])]},
+    "m4": {m: [("main", lambda q: True, ["P2", "P3", "P4", "P5", "P6", "P7", "P11"])]
+           for m in ("sonnet", "opus")},
+}
+CHUNK_QUESTIONS = {"pilot": 200, "pilot2": 200, "m1": 40, "m2": 40, "m3": 20, "m4": 20}
+SEEDS = {"pilot": 7001, "pilot2": 7003, "m1": 7101, "m2": 7102, "m3": 7103, "m4": 7104}
+
+
+def job_id(plan, model, qid, cond):
+    h = hashlib.sha256(f"{plan}|{model}|{qid}|{cond}|mnm".encode()).hexdigest()[:12]
+    return f"j{h}"
+
+
+def main():
+    plan = sys.argv[1]
+    spec = PLANS[plan]
+    rng = random.Random(SEEDS[plan])
+    datasets = {}
+    jobs = []
+    for model, parts in spec.items():
+        blocks = {}  # qid -> list of conditions
+        for ds, filt, conds in parts:
+            if ds not in datasets:
+                datasets[ds] = [json.loads(l) for l in (ROOT / "datasets" / f"{ds}.jsonl").open()]
+            for q in datasets[ds]:
+                if filt(q):
+                    blocks.setdefault(q["id"], (q, []))[1].extend(conds)
+        qids = sorted(blocks)
+        rng.shuffle(qids)
+        cq = CHUNK_QUESTIONS[plan] if isinstance(CHUNK_QUESTIONS[plan], int) else CHUNK_QUESTIONS[plan][model]
+        for qi, qid in enumerate(qids):
+            q, conds = blocks[qid]
+            conds = conds[:]
+            rng.shuffle(conds)
+            for cond in conds:
+                jobs.append(dict(job_id=job_id(plan, model, qid, cond), plan=plan, model=model,
+                                 chunk=qi // cq + 1, question_id=qid, condition=cond,
+                                 effort=EFFORT, prompt=build_prompt(q["question"], cond)))
+    for i, j in enumerate(jobs):
+        j["seq"] = i
+    assert len({j["job_id"] for j in jobs}) == len(jobs)
+
+    plan_dir = ROOT / "results" / "plans"
+    plan_dir.mkdir(parents=True, exist_ok=True)
+    with (plan_dir / f"{plan}.jsonl").open("w") as f:
+        for j in jobs:
+            f.write(json.dumps(j, ensure_ascii=False) + "\n")
+
+    (ROOT / "prompts" / "conditions.json").write_text(json.dumps(
+        {"header": HEADER, "effort": EFFORT, "answer_schema": ANSWER_SCHEMA,
+         "conditions": {k: {"name": v[0], "suffix": v[1]} for k, v in CONDITIONS.items()},
+         "template": "{header}\n\n{question}[\n\n{suffix}]"}, indent=2, ensure_ascii=False) + "\n")
+
+    wf_dir = ROOT / "workflows" / plan
+    wf_dir.mkdir(parents=True, exist_ok=True)
+    for old in wf_dir.glob("*.js"):
+        old.unlink()
+    by_chunk = {}
+    for j in jobs:
+        by_chunk.setdefault((j["model"], j["chunk"]), []).append(j)
+    for (model, chunk), cj in sorted(by_chunk.items()):
+        name = f"mnm-{plan}-{model}-c{chunk:02d}"
+        js_jobs = json.dumps([{"id": j["job_id"], "p": j["prompt"]} for j in cj],
+                             ensure_ascii=False, indent=0)
+        script = f"""export const meta = {{
+  name: '{name}',
+  description: 'Make-no-mistakes study ({plan}): {len(cj)} fresh-context subject invocations, model {model}, effort {EFFORT}; returns completion counts only',
+  phases: [{{ title: 'Subjects' }}],
+}}
+// Generated by scripts/build_plan.py -- do not edit by hand.
+const MODEL = {json.dumps(model)}
+const EFFORT = {json.dumps(EFFORT)}
+const SCHEMA = {json.dumps(ANSWER_SCHEMA)}
+const JOBS = {js_jobs}
+phase('Subjects')
+const res = await parallel(JOBS.map(j => () =>
+  agent(j.p, {{ label: j.id, phase: 'Subjects', model: MODEL, effort: EFFORT, schema: SCHEMA }})))
+const completed = res.filter(r => r !== null && r !== undefined).length
+log(`${{completed}}/${{JOBS.length}} subject invocations completed`)
+return {{ plan: {json.dumps(plan)}, model: MODEL, chunk: {chunk}, n: JOBS.length, completed, failed: JOBS.length - completed }}
+"""
+        (wf_dir / f"{name}.js").write_text(script)
+    counts = {}
+    for j in jobs:
+        counts[j["model"]] = counts.get(j["model"], 0) + 1
+    print(f"plan {plan}: {len(jobs)} jobs {counts}; {len(by_chunk)} workflow scripts in {wf_dir.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,15 @@
+\section{Introduction: A Modest Request}
+\label{sec:intro}
+
+Prompting folklore holds that you can improve a language model's work by ending your request with \phrase{} The phrase is appealing: it costs three words, asks for exactly what everyone wants, and implies that the model was otherwise planning to make some mistakes. It is also, as far as we can tell, untested in the peer-reviewed literature. The public tests are informal. One ran 14 attempts per arm and reported an interval from $-26$ to $+38$ points \citep{spielerando2026makenomistakes}. Another ran a coding agent 80 times per arm and effort level and found the phrase indistinguishable from the default \citep{luu2026agentic}. A third found a slight, non-significant \emph{increase} in fabricated fields \citep{eahd2026folklore}. None compares the phrase with a placebo instruction or tests for equivalence.
+
+This paper asks a narrow, falsifiable question: \emph{does appending \phrase{} to a prompt change the probability that a Claude model answers an objectively gradable question correctly?} We answer it with a preregistered, paired, placebo-controlled experiment. The subjects are three current Claude models (Haiku, Sonnet and Opus), each run as a fresh-context Claude Code subagent that is instructed not to use tools. The questions are generated algorithmically, and every gold answer is checked by a separate verifier. Our contributions are:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item A preregistered protocol (committed to the project's git history before any data; Section~\ref{sec:methods} explains what this establishes) with a primary hypothesis, a Holm-corrected secondary family, an exploratory family, a practical-equivalence margin of $\pm 3$\pp, and a public record of every amendment.
+  \item A deterministic benchmark generator covering twelve task families at four difficulty levels. Every gold answer is computed by an algorithm and checked by a separate verifier. The benchmark was recalibrated twice after two pilots showed ceiling effects; both recalibrations are documented.
+  \item A paired comparison of \phrase{} against a no-suffix baseline, a length-matched placebo (``Proceed with the task.''), a verification instruction and a reasoning instruction, on 240 questions per model and 4{,}320 graded responses. Further wording variants (singular, polite, shouting, absolute, repeated, emotional) were preregistered but deferred to respect usage limits.
+  \item A reproducible pipeline that extracts the served model identity, effort setting, token usage and prompt-delivery integrity from the harness's own transcripts. Nothing in the dataset is simulated or imputed.
+\end{enumerate}
+
+Throughout, we call the paired accuracy difference between \phrase{} and the baseline the \emph{Make No Mistakes Effect} (MNME). The name is descriptive; MNME is an ordinary paired difference in percentage points, not a new statistic. We report it with its relative error reduction (RER), the fraction of baseline errors removed by the phrase.
