@@ -1,7 +1,7 @@
 \section{Benchmark parameters (generator v3)}
 \label{app:bench}
 Table~\ref{tab:bench} summarises the v3 levels. Within a family, each level is a separate template. Levels were designed to increase the serial work, but they were not calibrated against each other, so level is not a common difficulty scale across families. The exact definitions are in \nolinkurl{scripts/mnm/benchmarks.py}, and the frozen v1 and v2 generators used in the pilots are in \texttt{benchmarks\_v1.py} and \texttt{benchmarks\_v2.py}.
-\begin{table*}[t]
+\begin{table}[htbp]
 \centering\scriptsize
 \caption{Main-set (v3) difficulty levels; five questions per cell.}
 \label{tab:bench}
@@ -23,5 +23,5 @@ Structured (JSON) & 32 records & 44 records & 56 records & 70 records, with bonu
 Code tracing & recursion / Collatz trace & nested loops & list mutation, 30--60 steps & recursion depth 80--160 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 

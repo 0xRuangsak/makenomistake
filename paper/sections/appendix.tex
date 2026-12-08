@@ -25,13 +25,13 @@ Items 1--8 were recorded before the affected data were analysed; the full text i
 \section{Collection environment and error types}
 \label{app:env}
 Table~\ref{tab:env} lists each collection window and the harness it ran under; Table~\ref{tab:errors} breaks the wrong answers down by family and condition.
-\begin{table*}[t]
+\begin{table}[htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{3pt}
 \caption{Collection windows. Within a stage, a new window starts whenever more than 30 minutes pass between consecutive job starts; the usage-limit interruptions are the only such gaps. CLI: Claude Code version. Relayed turn: the user message that the harness relayed before the task (none on 4 December). Tools: number of tool definitions, with a hash of their names. 2+ calls: share of responses with more than one API response; in all but two of them, the model first answered in plain text and the harness asked it to submit through the answer tool. Visible: share of responses with visible text outside the answer tool.}
 \label{tab:env}
 \input{generated/env_table}
-\end{table*}
+\end{table}
 
 \begin{table}[H]
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
@@ -52,4 +52,5 @@ Table~\ref{tab:levels} gives accuracy by level for the three main-stage conditio
 
 \section{Data integrity}
 \label{app:integrity}
+This appendix checks that the experiment ran as planned. For every one of the 4{,}320 main-experiment responses we read the harness transcript and recorded which model actually served it, its reasoning effort, whether it used a tool, whether its answer could be parsed, whether the prompt it received was byte-identical to the planned one, and its service tier. Table~\ref{tab:integrity} summarises the result: every response came from the requested model at medium effort, every prompt arrived exactly as planned, only one response used a tool (and not to work out the answer), and all 25 unparseable answers came from Haiku.
 \input{generated/integrity}

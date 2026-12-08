@@ -28,7 +28,7 @@ Answer the following question using only your own reasoning. Do not use any tool
 \end{quote}
 \noindent The suffix line was omitted entirely in the baseline. Table~\ref{tab:allconditions} lists the conditions. P10 (``Proceed with the task.'') is a placebo of similar length to P1. It is a mild procedural imperative with no content about accuracy, not a sentence without meaning. P11 is the matching repetition placebo for P6. P9 uses the classic zero-shot chain-of-thought wording \citep{kojima2022large}, as preregistered, not the wording that current vendor guidance recommends (``Think the problem through before you answer.'' \citep{anthropic2026sonnet55}). With thinking on, it also sits awkwardly with the header's request to submit only the final answer. P0r uses a byte-identical copy of the P0 prompt, scheduled independently in stage M2. Its context was not identical, because most of M2 ran under the changed harness described above. For every invocation we checked that the task text the subagent actually received was byte-identical to the planned prompt.
 
-\begin{table*}[t]
+\begin{table}[htbp]
 \centering\small
 \caption{All preregistered conditions. The suffix is appended after one blank line. P2--P7 and P11 were not run.}
 \label{tab:allconditions}
@@ -51,7 +51,7 @@ P11 & Repetition placebo & \texttt{Proceed with the task.} $\times 3$ \\
 P0r & Baseline replicate & \emph{(none; identical to P0, run in stage M2)} \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 \subsection{Benchmark}
 \label{sec:bench}

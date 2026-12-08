@@ -3,15 +3,15 @@
 
 There is a prompting trick that costs three words. You finish your request with \phrase{} and the model, presumably, stops making mistakes. The phrase is appealing: it asks for exactly what everyone wants, and it implies that the model was otherwise planning to make some. It is also, as far as we can tell, untested. The public evidence is a handful of informal runs \citep{spielerando2026makenomistakes,luu2026agentic,eahd2026folklore}, and none of them compares the phrase with a placebo instruction.
 
-So we asked one narrow question: \emph{does appending \phrase{} to a prompt change how often a Claude model answers a checkable question correctly?} We call the answer the \emph{Make No Mistakes Effect} (MNME). It is simply the paired difference in accuracy, in percentage points, between prompts with and without the phrase.
+So we asked one narrow question: \emph{does appending \phrase{} to a prompt change how often a Claude model answers a checkable question correctly?} We call this difference the \emph{Make No Mistakes Effect} (MNME): accuracy with the phrase minus accuracy without it, in percentage points, on the same questions.
 
-We wrote down the hypotheses, the analysis and a $\pm3$-point equivalence margin before collecting any data. We then ran 4{,}320 real model invocations: three Claude models, 240 generated questions with algorithmically verified answers, and six prompt conditions. These included the phrase, no suffix, a placebo of similar length, and two classic instructions (``Double-check your answer'' and ``Think step by step'').
+We wrote down the hypotheses, the analysis and a $\pm3$-point equivalence margin before collecting any data. We then ran 4{,}320 real model invocations: three Claude models, 240 generated questions with algorithmically verified answers, and six prompt conditions. These included the phrase, no suffix, a placebo of similar length, two classic instructions (``Double-check your answer'' and ``Think step by step''), and a second run of the no-suffix baseline.
 
 \paragraph{The short answer.} No, not measurably (Figure~\ref{fig:forest}). The phrase changed pooled accuracy by \MNME{} points, it was equivalent to a placebo, and no model improved detectably. The models did respond to it, by thinking longer, but the extra thinking did not buy detectable accuracy. The questions turned out easier than we intended, though. On the few that the models found hard, the estimate favours the phrase, and we cannot rule out a real benefit there.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\columnwidth]{fig3_forest_h1.pdf}
-\caption{The Make No Mistakes Effect: accuracy with \phrase{} minus accuracy without it, per model and pooled. Bars are 95\% bootstrap confidence intervals; the grey band is the preregistered $\pm3$-point equivalence margin.}
+\caption{The Make No Mistakes Effect: accuracy with \phrase{} (P1) minus accuracy without it (P0), per model and pooled. Bars are 95\% bootstrap confidence intervals; the grey band is the preregistered $\pm3$-point equivalence margin.}
 \label{fig:forest}
 \end{figure}

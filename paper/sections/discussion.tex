@@ -17,7 +17,8 @@
 \label{sec:limits}
 Appendix~\ref{app:limits} gives the full list; the most important are these.
 \begin{itemize}[leftmargin=*,itemsep=1pt]
-\item \textbf{Subagents, not chat.} The phrase reached the models inside a harness frame that labels the task as script output ``without user authority''. A person typing it in a chat, or a developer putting it in a system prompt, gives it a different status.
+\item \textbf{Subagents, not chat.} The phrase reached the models inside a harness frame that labels the task as script output that ``carries no user authority''. A person typing it in a chat, or a developer putting it in a system prompt, gives it a different status.
+\item \textbf{The setup said ``make no mistake'' too, and left the answers in reach.} The subagents' working directory, shown to the model in every condition, was named \texttt{makenomistake}. It also held the answer key, and file and shell tools were available; only the instruction not to use tools kept the models away from it. No model read a file or ran a command.
 \item \textbf{The harness changed mid-study.} The Claude Code version changed between collection days and began adding a relayed user message before each task. Comparisons within a stage are unaffected. Comparisons across stages are confounded with the change.
 \item \textbf{Too easy, and no positive control.} Most questions were solved under every condition, and no condition was known to change accuracy. We therefore cannot show that the setup would have detected a moderate effect.
 \item \textbf{A narrow kind of mistake.} The questions have exact answers and offer no way to abstain, and tools were off. Coding and writing, where most people use the phrase, may behave differently.
