@@ -56,7 +56,8 @@ def parse_agent(run_dir, agent_id):
     rows = [json.loads(l) for l in open(path)]
     first_ts, last_ts = None, None
     task_text = None
-    msgs = {}  # message id -> latest assistant row
+    msgs = {}  # message id -> latest assistant row (usage is identical across a message's rows)
+    contents = {}  # message id -> all content blocks; the harness writes one row per block
     order = []
     for r in rows:
         t = r.get("timestamp")
@@ -69,7 +70,9 @@ def parse_agent(run_dir, agent_id):
             mid = m.get("id") or r.get("requestId") or r.get("uuid")
             if mid not in msgs:
                 order.append(mid)
+                contents[mid] = []
             msgs[mid] = r
+            contents[mid].extend(m.get("content") or [])
             last_ts = t
     served, requested, efforts, tiers = [], [], [], []
     usage = dict(input_tokens=0, cache_creation_input_tokens=0, cache_read_input_tokens=0,
@@ -81,7 +84,7 @@ def parse_agent(run_dir, agent_id):
         m = r["message"]
         if m.get("model") == "<synthetic>":
             # harness-generated message (e.g. a usage-limit refusal), not a model response
-            harness_errors += [c.get("text") for c in m.get("content", []) if c.get("type") == "text"]
+            harness_errors += [c.get("text") for c in contents[mid] if c.get("type") == "text"]
             continue
         served.append(m.get("model"))
         requested.append(r.get("requestedModel"))
@@ -92,7 +95,7 @@ def parse_agent(run_dir, agent_id):
                   "output_tokens"):
             usage[k] += u.get(k) or 0
         usage["thinking_tokens"] += (u.get("output_tokens_details") or {}).get("thinking_tokens") or 0
-        for c in m.get("content", []):
+        for c in contents[mid]:
             ct = c.get("type")
             if ct == "text":
                 blocks.append({"type": "text", "text": c.get("text", "")})
