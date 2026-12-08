@@ -245,7 +245,7 @@ def integrity():
                     f"{int(s.is_using_overage.astype(str).str.lower().eq('true').sum())}/"
                     f"{int(s.is_using_overage.astype(str).str.lower().isin(['true', 'false']).sum())} & "
                     f"{int(s.service_tiers.astype(str).eq('standard').sum()):,} \\\\".replace(",", "{,}"))
-    L = ["\\begin{table*}[t]", "\\centering\\footnotesize\\setlength{\\tabcolsep}{4pt}",
+    L = ["\\begin{table*}[t]", "\\centering\\footnotesize\\setlength{\\tabcolsep}{3pt}",
          "\\caption{Integrity of the main-experiment invocations, read from the harness transcripts.}",
          "\\label{tab:integrity}",
          "{%", "\\begin{tabular}{lrlcrrrrr}", "\\toprule",
