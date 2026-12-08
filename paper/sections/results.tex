@@ -1,0 +1,92 @@
+\section{Results: Mistakes Were Made, at the Usual Rate}
+\label{sec:results}
+
+\subsection{What we collected}
+All \Ncompleted{} planned main-experiment invocations (two stages $\times$ three conditions $\times$ three models $\times$ 240 questions) returned an answer; \Nfailed{} jobs remained without a result after retries. In every invocation, the served model matched the requested one, the recorded effort was \texttt{medium}, and the delivered task text was byte-identical to the planned prompt (Table~\ref{tab:integrity}). Every response reported the \texttt{standard} service tier. No harness snapshot reported overage usage, although the harness wrote such a snapshot for only 638 of the 4{,}320 responses. One response (Haiku, P0r) called a tool other than the answer tool: it searched for a tool and then answered without using one. \Nparsefail{} answers, all from Haiku and spread over every condition (3--5 per condition), could not be parsed and count as mistakes. Twenty-one of them decline to give an exact partition number and offer an estimate instead. The other four give the correct probability followed by their working, which the frozen grader does not accept.
+
+\subsection{The benchmark was easier than we meant it to be}
+Table~\ref{tab:accuracy} gives accuracy by model and condition. At baseline, Haiku answered 88.3\% of questions correctly, Sonnet 94.6\% and Opus 96.7\%. The pooled baseline error rate was only \ErrPzero\%. The unpiloted v3 benchmark was therefore much easier for these models than intended. Six of the twelve families (algebra, arithmetic, code tracing, number theory, probability and structured output) were answered correctly by every model at baseline. Errors concentrate in string manipulation (72\% pooled baseline accuracy), multi-step instruction following (75\%) and combinatorics (87\%). Accuracy falls only modestly with level (Table~\ref{tab:levels}). Paired tests remain valid at a ceiling, but only discordant pairs carry information. Just \MNMEdisc\% of the H1 pairs were discordant, so in relative terms our intervals are wider than the sample size suggests.
+
+\begin{table}[t]
+\centering\small
+\caption{Accuracy (\%) by model and condition; 240 questions per cell. P0 and P10 come from stage M1 together with P1. P0r, P8 and P9 come from stage M2.}
+\label{tab:accuracy}
+\input{generated/accuracy_table}
+\end{table}
+
+\subsection{Primary hypothesis (H1): the Make No Mistakes Effect is about zero}
+Appending \phrase{} changed pooled accuracy from \MNMEaccPzero\% to \MNMEaccPone\%, an MNME of \MNME\pp{} (95\% CI \MNMEciLo{} to \MNMEciHi; exact McNemar $p = \MNMEp$; Figure~\ref{fig:forest}). The phrase fixed \MNMEnten{} baseline errors and introduced \MNMEnzeroone{} new ones, a paired odds ratio of \MNMEor{} (\MNMEorLo--\MNMEorHi). The GEE model agrees (odds ratio \MNMEgeeOR, $p = \MNMEgeeP$). The 90\% CI (\MNMEninetyLo{} to \MNMEninetyHi\pp) lies inside the preregistered $\pm 3$\pp{} margin. By the protocol's rule, the primary result is therefore classified as \textbf{practical equivalence}: on this benchmark, the phrase neither raises nor lowers accuracy by as much as three percentage points.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig3_forest_h1.pdf}
+\caption{The Make No Mistakes Effect (MNME): paired accuracy difference between \phrase{} (P1) and no suffix (P0), per model and pooled with equal model weights. Bars are 95\% cluster-bootstrap CIs; the shaded band is the preregistered $\pm3$\pp{} equivalence margin.}
+\label{fig:forest}
+\end{figure}
+
+Three qualifications matter.
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \textbf{Relative to the error rate, the interval is wide.} The relative error reduction is \MNMErer\% (95\% CI \MNMErerLo\% to \MNMErerHi\%). Because baseline errors are rare, a $\pm3$\pp{} margin spans roughly 45\% of them. We can exclude large absolute effects. We cannot exclude the phrase removing, or adding, a quarter of the remaining errors.
+\item \textbf{Per model, nothing is detectable, and nothing is established as equivalent either.} The estimates are \MNMEHaiku\pp{} for Haiku (\MNMEHaikuciLo{} to \MNMEHaikuciHi), \MNMESonnet\pp{} for Sonnet (\MNMESonnetciLo{} to \MNMESonnetciHi) and \MNMEOpus\pp{} for Opus (\MNMEOpusciLo{} to \MNMEOpusciHi; Table~\ref{tab:permodel}). All Holm-adjusted $p$ values equal 1, but each 90\% CI reaches past the margin. The effect does not differ detectably between models (H5: $Q = \HfiveChi$, df $=2$, $p = \HfiveP$).
+\item \textbf{Robustness.} The estimate barely moves under the preregistered sensitivity analyses: \MNMEXP\pp{} (\MNMEXPciLo{} to \MNMEXPciHi) excluding pairs with a parse failure; \MNMEXT\pp{} excluding pairs with a tool call; and \MNMESW\pp{} (\MNMESWciLo{} to \MNMESWciHi; \MNMESWpairs{} pairs) on pairs answered in the same collection window.
+\end{itemize}
+
+\begin{table}[t]
+\centering\small
+\caption{H1 by model. $n_{10}$: P1 correct and P0 wrong; $n_{01}$: the reverse. CIs are 95\% bootstrap intervals over questions; $p$ is the exact McNemar test.}
+\label{tab:permodel}
+\input{generated/per_model_table}
+\end{table}
+
+\subsection{Secondary hypotheses: nothing else worked either}
+Table~\ref{tab:hyp} lists the Holm-corrected secondary family. The phrase was no better than the length-matched placebo ``Proceed with the task.'' (H2: \SecTwodelta\pp, 95\% CI \SecTwociLo{} to \SecTwociHi; equivalent). The verification instruction ``Double-check your answer before responding.'' was equivalent both to the time-matched baseline (H3a: \SecThreeadelta\pp) and to \phrase{} (H3b: \SecThreebdelta\pp, a comparison across stages). ``Think step by step.'' had the largest point estimate, in the \emph{wrong} direction (H4: \SecFourdelta\pp, 95\% CI \SecFourciLo{} to \SecFourciHi; Holm $p = \SecFourpholm$). It is classified as inconclusive: not significant, and its 90\% CI (\SecFourninetyLo{} to \SecFourninetyHi\pp) reaches past the margin. Compared with M1's P0 instead of the time-matched P0r, the H4 estimate shrinks to \SensFourdelta\pp{} (\SensFourciLo{} to \SensFourciHi). Per model (Figure~\ref{fig:delta}), the decline comes mainly from Sonnet (4 questions gained, 14 lost) and Haiku (12 gained, 18 lost). Opus moved slightly the other way (6 gained, 3 lost). These per-model splits are exploratory.
+
+\begin{table}[t]
+\centering\small
+\caption{Primary and secondary hypotheses. $\Delta$ is the paired accuracy difference (treatment minus reference) pooled over models with equal weights. ``Equivalent'' means the 90\% CI lies within $\pm3$\pp. $^\dagger$Compares conditions from different stages.}
+\label{tab:hyp}
+\input{generated/hypothesis_table}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig2_delta_vs_baseline.pdf}
+\caption{Paired accuracy differences per model, against P0 for conditions in stage M1 and against the time-matched replicate P0r for P8 and P9 (stage M2). The top row is the A/A check: an identical prompt, re-run in M2.}
+\label{fig:delta}
+\end{figure}
+
+\paragraph{The A/A check.} Re-running the baseline prompt unchanged, hours to days later, moved pooled accuracy by \AAdelta\pp{} (95\% CI \AAciLo{} to \AAciHi; $p = \AAp$). This lies within the margin, so separation across stages did not distort the cross-stage contrasts by more than a few points. It is, however, a larger point estimate than the MNME itself. Identical prompts disagree on \AAdisc\% of (model, question) pairs, about as often as P0 and P1 disagree (\MNMEdisc\%). Seen through this check, the MNME is indistinguishable from re-running the same prompt.
+
+\subsection{Exploratory analyses}
+The placebo did nothing either (P10 vs.\ P0: $-0.1$\pp, equivalent). Neither the reasoning nor the verification suffix differed detectably from the other conditions (Table~\ref{tab:explore}). Splitting H1 by difficulty level and task family (Figures~\ref{fig:category} and~\ref{fig:difficulty}) gives point estimates that are positive where errors are common: level~4 $+3.9$\pp{} ($-0.6$ to $+8.9$, $p=0.21$), string manipulation $+6.7$\pp{} and instruction following $+6.7$\pp. They are slightly negative in families at ceiling. For example, three structured-output answers went wrong under P1 against none at baseline. None of these 16 strata comes close to significance before any correction, and each rests on 60--180 pairs. We report them for completeness and to suggest where a future study should look, not as findings.
+
+\begin{table}[t]
+\centering\small
+\caption{Exploratory contrasts (Benjamini--Hochberg $q$ values). $^\dagger$Compares conditions from different stages.}
+\label{tab:explore}
+\input{generated/exploratory_table}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{fig4_by_category.pdf}
+\caption{H1 by task family (exploratory), pooled over models; 60 pairs per family. Labels give pooled baseline accuracy. Families at 100\% can only get worse.}
+\label{fig:category}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig5_by_difficulty.pdf}
+\caption{Accuracy by difficulty level for the baseline, \phrase{} and the placebo (60 questions per point; note the truncated axis).}
+\label{fig:difficulty}
+\end{figure}
+
+\subsection{What the phrase does do: it buys more thinking}
+The phrase did not change accuracy, but it did change behaviour. Under \phrase{} the models used \ThinkDiffH{} more thinking tokens per response on average (\ThinkRelH\%; 95\% CI \ThinkDiffHLo{} to \ThinkDiffHHi; Wilcoxon $p$\,\ThinkWp). They also produced \OutDiffH{} more output tokens and took \LatDiffH\,s longer (\LatRelH\%; Figure~\ref{fig:tokens}). The response used more thinking tokens under P1 than under P0 for 69\% of (model, question) pairs. The figure is 48\% for the placebo and 50\% for the A/A replicate. Against the placebo, the increase is \ThinkDiffPlacebo{} tokens (Wilcoxon $p$\,\ThinkDiffPlaceboWp). The increase is largest for Opus in relative terms (+23\%), compared with +13\% for Sonnet and +7\% for Haiku. The verification and reasoning suffixes raised thinking by similar amounts (+14\% and +16\% against P0r) and did not improve accuracy either. All three instructions are heard and acted on. In this setting, extra deliberation is not what limits accuracy.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig10_thinking_tokens.pdf}
+\caption{Mean thinking tokens per response (log scale), as reported in the API usage block, with 95\% bootstrap CIs. Thinking tokens are counted from the usage block. The thinking content itself is not visible to us.}
+\label{fig:tokens}
+\end{figure}

@@ -11,7 +11,7 @@ Every invocation was a \emph{fresh} subagent. It had no conversation history, no
 
 \subsection{Prompt template and conditions}
 Each prompt was
-\begin{quote}\small\ttfamily
+\begin{quote}\small\ttfamily\raggedright
 Answer the following question using only your own reasoning. Do not use any tools to work out the answer: no code execution, no file access, no web access, and no other agents. When you are done, submit only your final answer.\\[3pt]
 \{question\}\\[3pt]
 \{suffix\}
@@ -73,6 +73,6 @@ Grading is deterministic and type-specific (\texttt{scripts/mnm/grading.py}, fro
 
 \paragraph{Secondary family (Holm).} H2: P1 vs.\ placebo P10. H3a: verification P8 vs.\ baseline. H3b: P8 vs.\ P1. H4: reasoning P9 vs.\ baseline. Following amendment A1, H3a and H4 use the time-matched baseline P0r from the same stage, with M1's P0 as a sensitivity analysis; H3b compares conditions from different stages. H5 tests whether $\Delta_1$ differs between models, using an inverse-variance $\chi^2_2$ homogeneity test.
 
-\paragraph{Exploratory (Benjamini--Hochberg).} Each variant is compared with P0 and with P1, together with a dose--response slope over 0, 1 and 3 repetitions of the phrase. Except where stated, these use Haiku only and compare across stages. A non-significant result is never read as ``no effect'' unless the equivalence criterion is met. Each contrast is labelled \emph{improvement}, \emph{degradation}, \emph{equivalent} or \emph{inconclusive}.
+\paragraph{Exploratory (Benjamini--Hochberg).} The preregistered exploratory family compared each wording variant with P0 and with P1, and fitted a dose--response slope over 0, 1 and 3 repetitions of the phrase, all for Haiku. With M3 deferred, the family contains the contrasts that the collected conditions allow: placebo vs.\ baseline (P10 vs.\ P0 and vs.\ P0r) and reasoning vs.\ the other instructions (P9 vs.\ P1 and vs.\ P8). Breakdowns of H1 by difficulty level and task family are reported without correction. A non-significant result is never read as ``no effect'' unless the equivalence criterion is met. Each contrast is labelled \emph{improvement}, \emph{degradation}, \emph{equivalent} or \emph{inconclusive}.
 
 \paragraph{Mechanism outcomes.} Thinking tokens, output tokens and latency, compared as paired mean differences (bootstrap CIs) and with Wilcoxon signed-rank tests.

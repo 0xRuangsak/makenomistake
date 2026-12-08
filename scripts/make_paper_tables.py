@@ -76,7 +76,8 @@ def macros():
         m[f"AccPone{T}"] = f"{v['acc_treatment']:.1f}"
     for k, v in A["secondary"].items():
         if v.get("n_pairs"):
-            K = k.replace("H", "Sec")
+            # LaTeX command names cannot contain digits: H2 -> SecTwo, H3a -> SecThreea, ...
+            K = "Sec" + {"H2": "Two", "H3a": "Threea", "H3b": "Threeb", "H4": "Four"}.get(k, k.replace("H", ""))
             m[f"{K}delta"] = f"{v['delta_pp']:+.1f}"
             m[f"{K}ciLo"] = f"{v['ci95_pp'][0]:+.1f}"
             m[f"{K}ciHi"] = f"{v['ci95_pp'][1]:+.1f}"
@@ -105,6 +106,7 @@ def macros():
             m[f"{tag}DiffHLo"] = fmt.format(so["ci95_mean_diff"][0] / scale)
             m[f"{tag}DiffHHi"] = fmt.format(so["ci95_mean_diff"][1] / scale)
             m[f"{tag}RelH"] = f"{100 * so['mean_diff'] / so['mean_reference']:+.0f}"
+            m[f"{tag}RelHabs"] = f"{abs(100 * so['mean_diff'] / so['mean_reference']):.0f}"
             m[f"{tag}Wp"] = p_fmt(so["wilcoxon_p"])
             m[f"{tag}MeanPzero"] = f"{so['mean_reference'] / scale:,.0f}".replace(",", "{,}")
     h2 = A.get("secondary", {}).get("H2", {})
@@ -166,7 +168,7 @@ def contrast_rows(items, padj_key):
     L = []
     for v in items:
         cs = "$^\\dagger$" if v.get("cross_stage") else ""
-        models = ", ".join(MODEL_TEX[m] for m in v["models"])
+        models = "All" if len(v["models"]) == 3 else ", ".join(MODEL_TEX[m] for m in v["models"])
         L.append(f"{v['treatment']} vs.\\ {v['reference']}{cs} & {models} & {v['n_pairs']} & "
                  f"{v['delta_pp']:+.1f} & {ci(v['ci95_pp'])} & {v['n10']}/{v['n01']} & "
                  f"{p_fmt(v['p_mcnemar'])} & {p_fmt(v.get(padj_key))} & "
@@ -246,9 +248,9 @@ def integrity():
     L = ["\\begin{table}[h]", "\\centering\\small",
          "\\caption{Integrity of the main-experiment invocations, read from the harness transcripts.}",
          "\\label{tab:integrity}",
-         "\\begin{tabular}{lrlcrrrrr}", "\\toprule",
+         "\\resizebox{\\linewidth}{!}{%", "\\begin{tabular}{lrlcrrrrr}", "\\toprule",
          "Model & Responses & Served model ID & Effort & Tool use & Parse fail & Prompt exact & Overage$^a$ & Std.\\ tier \\\\",
-         "\\midrule", *rows, "\\bottomrule", "\\end{tabular}",
+         "\\midrule", *rows, "\\bottomrule", "\\end{tabular}}",
          f"\\par\\smallskip\\footnotesize Invocations without a result after retries: {c['failed']}. "
          "$^a$Responses whose harness snapshot recorded \\texttt{isUsingOverage}=\\texttt{true}, out of those "
          "for which the harness wrote a snapshot at all. Std.\\ tier: responses reporting the \\texttt{standard} service tier.", "\\end{table}"]
