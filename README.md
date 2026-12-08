@@ -106,7 +106,7 @@ python scripts/generate_figures.py main
 python scripts/make_paper_tables.py
 ```
 
-The paper uses the ACM `acmart` class (`sigconf,nonacm`). If your TeX Live lacks it, install it in user mode, e.g. `tlmgr --usermode install acmart libertine newtx inconsolata`.
+The paper uses the standard `article` class in a single-column arXiv preprint layout (Times, natbib author-year citations).
 
 ```bash
 cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
