@@ -2,7 +2,7 @@
 
 \section{Deviations from the preregistered protocol}
 \label{app:deviations}
-Every deviation was recorded before the affected data were analysed. The full text is in \texttt{research/protocol.md} (Amendment A1) and \texttt{research/experiment\_log.md}.
+Items 1--8 were recorded before the affected data were analysed; the full text is in \texttt{research/protocol.md} (Amendment A1) and \texttt{research/experiment\_log.md}. Items 9--17 were identified later, most of them by the peer reviewers. For each, we state when it happened and what it affects.
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item \textbf{Benchmark recalibrated twice.} §5.1 allowed only levels 3--4 to be made harder for families whose level-4 items were all solved. After pilot 1, every level was at ceiling, so we made all levels harder (v2). Pilot 2 then failed its pre-written acceptance rule (144/144 correct), so v3 was built and used without a further pilot, as that rule specified. The registered main-set hash (\texttt{bcfc58ee\ldots}) belongs to a superseded set that no subject ever saw. The analysed set is \texttt{fb1cf012\ldots}.
 \item \textbf{Pilot-2 thinking tokens used for calibration.} The pilot-2 note said those data would be used ``only for this decision and for cost estimation''. We additionally looked at per-category P0 thinking-token counts when choosing how far to scale v3. Pilot 2 contained no condition contrasts.
@@ -10,9 +10,35 @@ Every deviation was recorded before the affected data were analysed. The full te
 \item \textbf{H3a and H4 baseline.} These contrasts use the time-matched replicate P0r instead of M1's P0. The P0-based versions are reported as sensitivity analyses.
 \item \textbf{Two answer types added before the main data:} full orderings (\texttt{namelist}) and printed program output (\texttt{pyout}).
 \item \textbf{Retries after usage-limit refusals.} §6.4 caps retries at two per job. Usage-limit refusals never reach a model, so only attempts with at least one real model response count towards the cap.
-\item \textbf{M3 deferred, M4 not run.} Collection stopped after M1 and M2 to respect the subscription's weekly allowance (§6.5 allows stopping when usage limits make continuation infeasible). The exploratory family is restricted to the contrasts that were collected.
+\item \textbf{M3 deferred, M4 not run.} Collection stopped after M1 and M2 to respect the subscription's weekly allowance (§6.5 allows stopping when usage limits make continuation infeasible). None of the preregistered exploratory contrasts could then be run.
 \item \textbf{Same-window sensitivity analysis added.} Because the usage limits split M1 across several collection windows, H1 is also estimated on pairs answered within the same window. This analysis was added after the interruption and before any outcome was inspected.
+\item \textbf{A new exploratory family.} In place of the preregistered exploratory family, we defined a new one from the collected conditions (P10 vs.\ P0 and P0r; P9 vs.\ P1 and P8), with Benjamini--Hochberg correction. It was logged before any grading, but it was not preregistered.
+\item \textbf{The harness changed between collection days.} The protocol assumed a constant harness. The Claude Code version changed from 2.1.336 to 2.1.337 and then 2.1.339. From 2.1.337 onwards, a relayed user-request turn preceded every task, and on 8 December the tool set grew from 60 to 64 tools (Table~\ref{tab:env}). We did not notice during collection, because the delivery check compared only the task text. A reviewer found the extra turn on 8 December. Cross-stage contrasts are confounded with this change.
+\item \textbf{Stages overlapped.} Amendment A1 ran the stages in order. Because of the usage limits, M2's first 70 responses ran on 4 December while M1 retries were finishing, and on 5 December the last 150 M1 jobs ran alongside most of M2.
+\item \textbf{Grading during collection.} On 4 December at 16:21Z, during the first M1 interruption, the orchestrator ran the collector and the grader on the 1{,}387 M1 responses then available, to check record integrity. The output file had a correctness column, but the command printed only counts. The file was deleted on 5 December at 09:37Z. Neither the run nor the deletion was logged at the time (Section~\ref{sec:alloc}).
+\item \textbf{Overage monitoring.} The protocol required collection to halt if any invocation used overage. The harness records the overage flag only in a diagnostic snapshot, which it wrote for 638 of the 4{,}320 responses. The flag was \texttt{false} in all of them, and every response reported the \texttt{standard} service tier, which was the only evidence available for every response.
+\item \textbf{Retries after a model-reaching attempt.} In four Haiku jobs in M1 (one P0, three P10), an attempt before the final one reached the model and was then cut off by a usage limit. The jobs were retried within the cap of item~6, and the retried answer was graded. The experiment log first reported two such jobs; the correct number is four.
+\item \textbf{Analysis code changed after the M1 launch.} Three commits changed analysis or grading code after M1 started at 11:38Z on 4 December, all before any accuracy was inspected. Commit \texttt{f8254f0} (11:42Z), labelled as documentation, also implemented Amendment A1's analysis changes: the P0r baseline for H3a and H4, the A/A check and the cross-stage flags. Commit \texttt{e2ca3fc} (16:28Z) added the same-window sensitivity analysis (item~8). Commit \texttt{a0005f1} (5 December, 09:46Z) vectorised the cluster bootstrap with multinomial weights and added the equivalence classification.
+\item \textbf{Collector fixes and re-collection.} During peer review we found that the collector kept only the last content block of each message (fixed in \texttt{eace03b}), and we added fields for the harness version, usage iteration types and any turns before the task (\texttt{a7bafdc}, \texttt{5df9fef}). We re-ran collection, grading and analysis after each fix. No answer, and therefore no accuracy, changed. Visible-text and non-thinking output measures did change; in particular, P9's visible reasoning had been partly dropped.
+\item \textbf{Post hoc analyses.} The analyses in \texttt{scripts/revision\_analyses.py} were added after the peer reviews and are labelled post hoc wherever they appear (Section~\ref{sec:stats}).
 \end{enumerate}
+
+\section{Collection environment and error types}
+\label{app:env}
+\begin{table}[h]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Collection windows. Within a stage, a new window starts whenever more than 30 minutes pass between consecutive job starts; the usage-limit interruptions are the only such gaps. CLI: Claude Code version. Relayed turn: the user message that the harness relayed before the task (none on 4 December). Tools: number of tool definitions, with a hash of their names. 2+ calls: share of responses with more than one API response; in all but two of them, the model first answered in plain text and the harness asked it to submit through the answer tool. Visible: share of responses with visible text outside the answer tool.}
+\label{tab:env}
+\input{generated/env_table}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Wrong answers by task family (all conditions) and by condition (all families). Off by one: an integer answer that differs from the gold answer by exactly one.}
+\label{tab:errors}
+\input{generated/error_table}
+\end{table}
 
 \section{Accuracy by difficulty level}
 \label{app:levels}

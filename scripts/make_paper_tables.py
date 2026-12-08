@@ -339,6 +339,8 @@ def revision_macros():
         m[f"ThinkShare{t}"] = f"{100 * T[key]['pooled']['thinking_share_pairs_higher']:.0f}"
         m[f"ThinkMean{t}"] = f"{100 * (T[key]['pooled']['thinking_ratio_of_means'] - 1):.0f}"
     m["ThinkNineWp"] = p_fmt(T["P9_vs_P0r"]["pooled"]["thinking_wilcoxon_p"])
+    taa = T["P0r_vs_P0"]["pooled"]
+    m.update({"VisAAr": f"{100 * taa['visible_share_a']:.0f}", "VisAAz": f"{100 * taa['visible_share_b']:.0f}"})
     t9 = T["P9_vs_P0r"]["pooled"]
     m.update({"VisNineShare": f"{100 * t9['visible_share_a']:.0f}", "VisNineShareRef": f"{100 * t9['visible_share_b']:.0f}",
               "VisNineChars": f"{t9['visible_chars_mean_a']:.0f}", "VisNineCharsRef": f"{t9['visible_chars_mean_b']:.0f}",

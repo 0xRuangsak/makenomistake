@@ -1,0 +1,9 @@
+# Exact versions used to produce every committed result, table, figure and the PDF
+# (December 2026). requirements.txt gives the minimum versions.
+# Python 3.13.18; pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023)
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+statsmodels==0.15.0
+matplotlib==3.11.2
+pytest==9.1.1

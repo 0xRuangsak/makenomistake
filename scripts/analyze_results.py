@@ -147,7 +147,7 @@ def cluster_bootstrap(pf, models, stat, rng, col=None):
 def add_collection_window(df, gap_minutes=30):
     """Label each response with the collection window it started in. A new window starts
     whenever the gap between consecutive start times in a stage exceeds gap_minutes (the
-    usage-limit interruption of M1 is the only such gap)."""
+    usage-limit interruptions are the only such gaps; each stage has three windows)."""
     df = df.copy()
     df["window"] = ""
     t = pd.to_datetime(df.started_at, utc=True, errors="coerce")
@@ -215,7 +215,7 @@ def contrast(df, a, b, models, label, rng, **kw):
         # MDE at 80% power, two-sided alpha .05: (z_.975 + z_.8) * SE
         "mde_pp_bootstrap": (stats.norm.ppf(0.975) + stats.norm.ppf(0.8)) * se_boot,
         "mde_pp_independent_pairs": (stats.norm.ppf(0.975) + stats.norm.ppf(0.8))
-        * 100 * math.sqrt(disc_rate / len(pf)) / math.sqrt(1) if len(pf) else float("nan"),
+        * 100 * math.sqrt(disc_rate / len(pf)) if len(pf) else float("nan"),
         "per_model": per_model,
     })
     return res, pf
