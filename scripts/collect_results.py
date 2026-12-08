@@ -74,7 +74,8 @@ def parse_agent(run_dir, agent_id):
             msgs[mid] = r
             contents[mid].extend(m.get("content") or [])
             last_ts = t
-    served, requested, efforts, tiers = [], [], [], []
+    versions = sorted({r.get("version") for r in rows if r.get("version")})
+    served, requested, efforts, tiers, iter_types = [], [], [], [], []
     usage = dict(input_tokens=0, cache_creation_input_tokens=0, cache_read_input_tokens=0,
                  output_tokens=0, thinking_tokens=0)
     blocks, tools = [], []
@@ -91,6 +92,9 @@ def parse_agent(run_dir, agent_id):
         efforts.append(r.get("effort"))
         u = m.get("usage") or {}
         tiers.append(u.get("service_tier"))
+        # usage.iterations lists each model call behind this response (an advisor-model
+        # call would appear here with another type); recorded so readers can check it
+        iter_types += [it.get("type") for it in (u.get("iterations") or [])]
         for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens",
                   "output_tokens"):
             usage[k] += u.get(k) or 0
@@ -124,6 +128,8 @@ def parse_agent(run_dir, agent_id):
                 requested_models=sorted(set(filter(None, requested))),
                 efforts=sorted(set(filter(None, efforts))),
                 service_tiers=sorted(set(filter(None, tiers))),
+                usage_iteration_types=sorted(set(filter(None, iter_types))),
+                cli_versions=versions,
                 n_api_responses=len(order) - sum(1 for mid in order
                                                  if msgs[mid]["message"].get("model") == "<synthetic>"),
                 harness_errors=harness_errors, usage=usage, response_blocks=blocks,
@@ -188,6 +194,8 @@ def main():
                 # (agent-<id>.prefix.json), which the harness writes for only some agents.
                 is_using_overage=use.get("is_using_overage"),
                 service_tiers=use.get("service_tiers"),
+                usage_iteration_types=use.get("usage_iteration_types"),
+                cli_versions=use.get("cli_versions"),
                 error_status=None if good else "no_result",
                 harness_errors=sorted({e for a in atts for e in (a.get("harness_errors") or [])}),
                 n_attempts=len(atts),
