@@ -1,6 +1,6 @@
 # makenomistake
 
-**Does Make No Mistakes Really Work?**
+**Does "Make No Mistakes" Really Work? A Preregistered, Placebo-Controlled Test on Three Claude Models**
 
 Ruangsak Patomwong (contact@ruangsak.dev). The experiment, code and draft were produced with Claude Code; see the paper's "Use of AI" section.
 
@@ -27,7 +27,7 @@ All 4,320 planned main-experiment invocations were answered: 240 questions × 3 
 | Opus | 96.7% | 95.8% | −0.8 pp (−3.7, +2.1) |
 | **Pooled** | **93.2%** | **93.9%** | **+0.7 pp (−1.4, +2.9)** |
 
-The full paper is [`paper/main.pdf`](paper/main.pdf). Four fresh-subagent peer reviews and our point-by-point responses are in [`research/peer_review/`](research/peer_review/). Every number in the paper is regenerated from `results/raw/` by the scripts listed below.
+The full paper is [`paper/main.pdf`](paper/main.pdf). Four fresh-subagent AI reviews and our point-by-point responses are in [`research/peer_review/`](research/peer_review/). Every number in the paper is regenerated from `results/raw/` by the scripts listed below.
 
 ## Repository layout
 
@@ -96,7 +96,7 @@ python scripts/analyze_results.py main
 python scripts/revision_analyses.py
 ```
 
-This runs the post hoc analyses requested in peer review (labelled post hoc in the paper).
+This runs the post hoc analyses requested in the AI reviews (labelled post hoc in the paper).
 
 ```bash
 python scripts/generate_figures.py main
@@ -149,7 +149,7 @@ are not expected to reproduce the exact responses.
   harness does not expose (such as temperature) are left empty.
 - Gold answers are computed algorithmically and checked by a separate verifier.
 - Deviations from the protocol are documented in Amendment A1, the experiment log and Appendix B of
-  the paper. Some were identified only during peer review; the experiment log's correction entry
+  the paper. Some were identified only during the AI reviews; the experiment log's correction entry
   (8 December) lists them.
 - Zero additional cost: subjects ran on the existing subscription through native subagents.
   The harness records the `isUsingOverage` flag only in occasional diagnostic snapshots (638 of
